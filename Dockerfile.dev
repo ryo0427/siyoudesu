@@ -1,0 +1,26 @@
+# 今回使うDockerの参照元のイメージ
+FROM ruby:3.4.13
+
+# 文字コードとタイムゾーンの設定
+ENV LANG=C.UTF-8
+ENV TZ=Asia/Tokyo
+
+# Node.jsをインストールするための準備
+RUN apt-get update -qq \
+&& apt-get install -y ca-certificates curl gnupg \
+&& mkdir -p /etc/apt/keyrings \
+&& curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /etc/apt/keyrings/nodesource.gpg \
+&& NODE_MAJOR=22 \
+&& echo "deb [signed-by=/etc/apt/keyrings/nodesource.gpg] https://deb.nodesource.com/node_$NODE_MAJOR.x nodistro main" | tee /etc/apt/sources.list.d/nodesource.list
+
+# 必要なソフトをインストール（Node.js・vim・yarn）
+RUN apt-get update -qq && apt-get install -y build-essential nodejs vim \
+&& npm install -g yarn
+
+# 作業ディレクトリを作成して設定
+RUN mkdir /myapp
+WORKDIR /myapp
+RUN gem install bundler
+
+# 手元のファイルをコンテナ内の/myappにコピー
+COPY . /myapp

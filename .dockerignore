@@ -1,0 +1,5 @@
+/.git
+/config/master.key
+/log/*
+/tmp/*
+/node_modules
