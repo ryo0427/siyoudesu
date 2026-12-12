@@ -21,14 +21,31 @@ RSpec.describe PatchNoteGenerator do
     PatchNoteGenerator.new("休日に14時間寝た").call
   end
 
-  it "AIが返したJSONを、ハッシュにして返す" do
+  let(:valid_json) do
+    {
+      update_title: "休日限定・超長時間スリープ",
+      summary: "休日の休息効率が向上しました。",
+      additions: [ "長時間スリープ機能を追加しました。" ],
+      changes_and_fixes: [],
+      developer_comment: "仕様です。"
+    }.to_json
+  end
+
+  it "AIが返したJSONを、パッチノートにして返す" do
+    stub_content(valid_json)
+
+    expect(generate).to be_a(PatchNote)
+    expect(generate.update_title).to eq "休日限定・超長時間スリープ"
+  end
+
+  it "項目が足りなければ、エラーにする" do
     stub_content('{ "update_title": "休日限定・超長時間スリープ" }')
 
-    expect(generate).to eq({ "update_title" => "休日限定・超長時間スリープ" })
+    expect { generate }.to raise_error(PatchNoteGenerator::Error, /summary/)
   end
 
   it "入力された出来事を、AIに渡す" do
-    stub_content("{}")
+    stub_content(valid_json)
     generate
 
     expect(client).to have_received(:chat) do |parameters:|

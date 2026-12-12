@@ -1,6 +1,26 @@
 require "rails_helper"
 
 RSpec.describe "パッチノート", type: :request do
+  let(:patch_note) do
+    PatchNote.new(
+      update_title: "休日限定・超長時間スリープ",
+      summary: "休日の休息効率が向上しました。",
+      additions: [ "長時間スリープ機能を追加しました。" ],
+      changes_and_fixes: [],
+      developer_comment: "仕様です。"
+    )
+  end
+  let(:generator) { instance_double(PatchNoteGenerator, call: patch_note) }
+
+  # 本物のAPIを呼ばないように、偽物の生成係を使う
+  before do
+    allow(PatchNoteGenerator).to receive(:new).and_return(generator)
+  end
+
+  def submit(content)
+    post new_patch_note_path, params: { event_input: { content: content } }
+  end
+
   describe "GET /new" do
     it "入力ページが表示される" do
       get new_patch_note_path
@@ -11,57 +31,110 @@ RSpec.describe "パッチノート", type: :request do
   end
 
   describe "POST /new" do
-    it "正しい入力なら、結果ページへ移動する" do
-      post new_patch_note_path, params: { event_input: { content: "休日に14時間寝た" } }
-
+    it "生成に成功したら、結果ページに表示する" do
+      submit("休日に14時間寝た")
       expect(response).to redirect_to(result_path)
+
+      follow_redirect!
+      expect(response.body).to include("休日限定・超長時間スリープ", "長時間スリープ機能を追加しました。", "仕様です。")
     end
 
     it "入力内容が、入力ページに戻っても残る" do
-      post new_patch_note_path, params: { event_input: { content: "休日に14時間寝た" } }
+      submit("休日に14時間寝た")
       get new_patch_note_path
 
       expect(response.body).to include("休日に14時間寝た")
     end
 
-    it "空欄なら、エラーを表示する" do
-      post new_patch_note_path, params: { event_input: { content: "" } }
+    it "空欄なら、生成せずにエラーを表示する" do
+      submit("")
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("出来事を入力してください")
+      expect(generator).not_to have_received(:call)
     end
 
     it "140文字を超えたら、エラーを表示して入力した文章を残す" do
       content = "あ" * 141
-      post new_patch_note_path, params: { event_input: { content: content } }
+      submit(content)
 
       expect(response).to have_http_status(:unprocessable_content)
       expect(response.body).to include("140文字以内で入力してください", content)
     end
+
+    it "生成に失敗したら、案内を表示して入力した文章を残す" do
+      allow(generator).to receive(:call).and_raise(PatchNoteGenerator::Error)
+      submit("休日に14時間寝た")
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(response.body).to include("生成に失敗しました", "休日に14時間寝た")
+    end
+
+    it "利用制限なら、時間をおくように案内する" do
+      allow(generator).to receive(:call).and_raise(PatchNoteGenerator::RateLimitError)
+      submit("休日に14時間寝た")
+
+      expect(response.body).to include("少し時間をおいて")
+    end
+
+    it "残高不足なら、生成できないことを案内する" do
+      allow(generator).to receive(:call).and_raise(PatchNoteGenerator::QuotaError)
+      submit("休日に14時間寝た")
+
+      expect(response.body).to include("現在、パッチノートを生成できません")
+    end
+
+    it "1分間に6回目の送信なら、生成せずに待つように案内する" do
+      allow(PatchNotesController.cache_store).to receive(:increment).and_return(6)
+      submit("休日に14時間寝た")
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.body).to include("1分ほど待ってから", "休日に14時間寝た")
+      expect(generator).not_to have_received(:call)
+    end
+
+    it "入力も結果も上限いっぱいでも、セッションに保存できる" do
+      longest = PatchNote.new(
+        update_title: "あ" * 30,
+        summary: "あ" * 80,
+        additions: [ "あ" * 50 ] * 2,
+        changes_and_fixes: [ "あ" * 50 ] * 3,
+        developer_comment: "あ" * 80
+      )
+      allow(generator).to receive(:call).and_return(longest)
+      submit("😀" * 140)
+
+      expect(response).to redirect_to(result_path)
+    end
   end
 
   describe "GET /result" do
-    it "結果ページに、修正とやり直しの導線が表示される" do
+    it "空の項目は、見出しも表示しない" do
+      submit("休日に14時間寝た")
       get result_path
 
-      expect(response).to have_http_status(:ok)
-      expect(response.body).to include("入力内容を修正する", "新しい出来事で作る")
+      expect(response.body).to include("【機能追加】")
+      expect(response.body).not_to include("【変更・修正】")
+    end
+
+    it "生成結果がなければ、入力ページへ移動する" do
+      get result_path
+
+      expect(response).to redirect_to(new_patch_note_path)
     end
   end
 
   describe "POST /reset" do
-    it "入力ページへ移動する" do
+    it "入力内容と生成結果が消える" do
+      submit("休日に14時間寝た")
       post reset_path
-
       expect(response).to redirect_to(new_patch_note_path)
-      expect(response).to have_http_status(:see_other)
-    end
-    it "入力内容が消える" do
-      post new_patch_note_path, params: { event_input: { content: "休日に14時間寝た" } }
-      post reset_path
-      get new_patch_note_path
 
+      follow_redirect!
       expect(response.body).not_to include("休日に14時間寝た")
+
+      get result_path
+      expect(response).to redirect_to(new_patch_note_path)
     end
   end
 end
