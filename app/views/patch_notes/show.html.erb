@@ -1,0 +1,9 @@
+<main class="mx-auto max-w-3xl p-8">
+  <h1 class="text-3xl font-bold">生成結果</h1>
+  <p class="mt-4">ここに生成結果を表示します。</p>
+
+  <div class="mt-8 flex items-center gap-4">
+    <%= link_to "入力内容を修正する", new_patch_note_path, class: "underline" %>
+    <%= button_to "新しい出来事で作る", reset_path, class: "px-6 py-3 rounded bg-slate-800 text-white" %>
+  </div>
+</main>

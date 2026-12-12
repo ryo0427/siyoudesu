@@ -9,6 +9,13 @@ Rails.application.routes.draw do
   # get "manifest" => "rails/pwa#manifest", as: :pwa_manifest
   # get "service-worker" => "rails/pwa#service_worker", as: :pwa_service_worker
 
-  # Defines the root path route ("/")
-  # root "posts#index"
+  # トップページ
+  root "home#index"
+
+  # 入力ページ・結果ページ
+  get "new" => "patch_notes#new", as: :new_patch_note
+  get "result" => "patch_notes#show", as: :result
+
+  # 入力内容と生成結果をリセットする
+  post "reset" => "patch_notes#reset", as: :reset
 end
