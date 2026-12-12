@@ -34,10 +34,10 @@ class PatchNoteGenerator
 
     {
       "update_title": "アップデートタイトル（25文字以内）",
-      "summary": "アップデート概要（80文字以内）",
-      "additions": ["機能追加（0〜2件、各60文字以内）"],
-      "changes_and_fixes": ["変更・修正（0〜3件、各60文字以内）"],
-      "developer_comment": "開発者コメント（80文字以内）"
+      "summary": "アップデート概要（60文字以内）",
+      "additions": ["機能追加（0〜2件、各40文字以内）"],
+      "changes_and_fixes": ["変更・修正（0〜3件、各40文字以内）"],
+      "developer_comment": "開発者コメント（60文字以内）"
     }
 
     additions と changes_and_fixes は、できるだけ両方に1件以上入れてください。
