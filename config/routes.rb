@@ -14,6 +14,7 @@ Rails.application.routes.draw do
 
   # 入力ページ・結果ページ
   get "new" => "patch_notes#new", as: :new_patch_note
+  post "new" => "patch_notes#create"
   get "result" => "patch_notes#show", as: :result
 
   # 入力内容と生成結果をリセットする
