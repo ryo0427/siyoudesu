@@ -84,6 +84,15 @@ RSpec.describe "パッチノート", type: :request do
       expect(response.body).to include("現在、パッチノートを生成できません")
     end
 
+    it "1分間に6回目の送信なら、生成せずに待つように案内する" do
+      allow(PatchNotesController.cache_store).to receive(:increment).and_return(6)
+      submit("休日に14時間寝た")
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.body).to include("1分ほど待ってから", "休日に14時間寝た")
+      expect(generator).not_to have_received(:call)
+    end
+
     it "入力も結果も上限いっぱいでも、セッションに保存できる" do
       longest = PatchNote.new(
         update_title: "あ" * 30,
