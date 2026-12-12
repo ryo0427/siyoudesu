@@ -119,12 +119,34 @@ RSpec.describe "パッチノート", type: :request do
   end
 
   describe "GET /result" do
-    it "空の項目は、見出しも表示しない" do
+    it "8つの編集欄に、生成結果が入っている" do
       submit("休日に14時間寝た")
       get result_path
+      page = response.parsed_body
 
-      expect(response.body).to include("【機能追加】")
-      expect(response.body).not_to include("【変更・修正】")
+      expect(page.at_css("#update_title")["value"]).to eq "休日限定・超長時間スリープ"
+      expect(page.at_css("#summary").text.strip).to eq "休日の休息効率が向上しました。"
+      expect(page.at_css("#addition_1")["value"]).to eq "長時間スリープ機能を追加しました。"
+      expect(page.at_css("#developer_comment").text.strip).to eq "仕様です。"
+    end
+
+    it "AIが出力しなかった枠は、空欄で表示する" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+
+      [ "#addition_2", "#change_1", "#change_2", "#change_3" ].each do |id|
+        expect(page.at_css(id)["value"]).to be_blank
+      end
+    end
+
+    it "編集欄と、反映先の数がそろっている" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+
+      expect(page.css("[data-patch-note-editor-target='input']").size).to eq 8
+      expect(page.css("[data-patch-note-editor-target='output']").size).to eq 8
     end
 
     it "生成結果がなければ、入力ページへ移動する" do
