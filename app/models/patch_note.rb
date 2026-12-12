@@ -9,10 +9,17 @@ class PatchNote
   # 箇条書き1件の、最大の文字数
   ITEM_MAX_LENGTH = 50
 
-  attr_accessor :update_title, :summary, :additions, :changes_and_fixes, :developer_comment
+  ATTRIBUTES = %w[update_title summary additions changes_and_fixes developer_comment].freeze
+
+  attr_accessor(*ATTRIBUTES)
 
   validate :texts_must_be_valid
   validate :lists_must_be_valid
+
+  # セッションに保存するため、ハッシュに変える
+  def to_h
+    ATTRIBUTES.index_with { |name| public_send(name) }
+  end
 
   private
 

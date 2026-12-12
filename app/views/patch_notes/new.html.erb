@@ -1,5 +1,8 @@
 <main class="mx-auto max-w-3xl p-8">
   <h1 class="text-3xl font-bold">出来事を入力する</h1>
+  <% if flash[:alert] %>
+    <p class="mt-4 rounded bg-red-100 p-4 text-red-800"><%= flash[:alert] %></p>
+  <% end %>
 
   <%= form_with model: @event_input, url: new_patch_note_path, class: "mt-8",
         data: { controller: "character-counter", character_counter_max_value: EventInput::MAX_LENGTH } do |form| %>

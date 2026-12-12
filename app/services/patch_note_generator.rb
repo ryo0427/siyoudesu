@@ -1,4 +1,4 @@
-# 出来事をOpenAI APIに送り、パッチノートの5項目をハッシュで受け取る
+# 出来事をOpenAI APIに送り、検証済みのパッチノートを受け取る
 class PatchNoteGenerator
   class Error < StandardError; end
   class RateLimitError < Error; end
@@ -65,7 +65,7 @@ class PatchNoteGenerator
     )
 
     raw_response = response.dig("choices", 0, "message", "content")
-    JSON.parse(raw_response.to_s)
+    build_patch_note(JSON.parse(raw_response.to_s))
   rescue Faraday::TooManyRequestsError => e
     raise QuotaError, "OpenAI APIの残高が不足しています" if quota_exceeded?(e)
 
@@ -83,6 +83,13 @@ class PatchNoteGenerator
       【入力された出来事】
       #{@event}
     PROMPT
+  end
+
+  def build_patch_note(attributes)
+    patch_note = PatchNote.new(attributes.slice(*PatchNote::ATTRIBUTES))
+    return patch_note if patch_note.valid?
+
+    raise Error, "AIの出力が正しい形式ではありません（#{patch_note.errors.attribute_names.join(", ")}）"
   end
 
   def quota_exceeded?(error)
