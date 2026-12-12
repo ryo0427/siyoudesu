@@ -1,0 +1,30 @@
+<main class="mx-auto max-w-3xl p-8">
+  <h1 class="text-3xl font-bold"><%= @patch_note.update_title %></h1>
+  <p class="mt-4"><%= @patch_note.summary %></p>
+
+  <% if @patch_note.additions.any? %>
+    <h2 class="mt-6 font-bold">【機能追加】</h2>
+    <ul class="list-inside list-disc">
+      <% @patch_note.additions.each do |addition| %>
+        <li><%= addition %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if @patch_note.changes_and_fixes.any? %>
+    <h2 class="mt-6 font-bold">【変更・修正】</h2>
+    <ul class="list-inside list-disc">
+      <% @patch_note.changes_and_fixes.each do |change| %>
+        <li><%= change %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <h2 class="mt-6 font-bold">【開発者コメント】</h2>
+  <p><%= @patch_note.developer_comment %></p>
+
+  <div class="mt-8 flex items-center gap-4">
+    <%= link_to "入力内容を修正する", new_patch_note_path, class: "underline" %>
+    <%= button_to "新しい出来事で作る", reset_path, class: "px-6 py-3 rounded bg-slate-800 text-white" %>
+  </div>
+</main>
