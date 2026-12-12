@@ -1,9 +1,12 @@
 <main class="mx-auto max-w-3xl p-8">
   <h1 class="text-3xl font-bold">出来事を入力する</h1>
 
-  <%= form_with model: @event_input, url: new_patch_note_path, class: "mt-8" do |form| %>
+  <%= form_with model: @event_input, url: new_patch_note_path, class: "mt-8",
+        data: { controller: "character-counter", character_counter_max_value: EventInput::MAX_LENGTH } do |form| %>
     <%= form.label :content, "最近あった出来事や失敗を教えてください", class: "block font-bold" %>
-    <%= form.text_area :content, rows: 5, placeholder: "例：休日に14時間寝てしまい、起きたら夕方だった。", class: "mt-2 w-full rounded border p-3" %>
+    <%= form.text_area :content, rows: 5, placeholder: "例：休日に14時間寝てしまい、起きたら夕方だった。", class: "mt-2 w-full rounded border p-3",
+          data: { character_counter_target: "input", action: "character-counter#update" } %>
+    <p class="mt-1 text-right" data-character-counter-target="count"></p>
 
     <% @event_input.errors[:content].each do |message| %>
       <p class="mt-2 text-red-600"><%= message %></p>
