@@ -93,6 +93,16 @@ RSpec.describe "パッチノート", type: :request do
       expect(generator).not_to have_received(:call)
     end
 
+    it "生成の回数を、中継サーバーではなく利用者のIPアドレスごとに数える" do
+      store = PatchNotesController.cache_store
+      allow(store).to receive(:increment).and_return(1)
+      post new_patch_note_path,
+        params: { event_input: { content: "休日に14時間寝た" } },
+        headers: { "CF-Connecting-IP" => "203.0.113.25", "X-Forwarded-For" => "203.0.113.25, 198.51.100.1" }
+
+      expect(store).to have_received(:increment).with(a_string_ending_with(":203.0.113.25"), any_args)
+    end
+
     it "入力も結果も上限いっぱいでも、セッションに保存できる" do
       longest = PatchNote.new(
         update_title: "あ" * 30,

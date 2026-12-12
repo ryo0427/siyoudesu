@@ -1,5 +1,6 @@
 class PatchNotesController < ApplicationController
-  rate_limit to: 5, within: 1.minute, only: :create, with: -> { render_too_many_requests }
+  rate_limit to: 5, within: 1.minute, only: :create, by: -> { client_ip }, with: -> {
+    render_too_many_requests }
   def new
     @event_input = EventInput.new(content: session[:event_content])
   end
@@ -32,6 +33,11 @@ class PatchNotesController < ApplicationController
 
   def event_input_params
     params.expect(event_input: [ :content ])
+  end
+
+  # Renderでは利用者との間にCloudflareが入るため、Cloudflareが伝える利用者のIPアドレスを使う
+  def client_ip
+    request.headers["CF-Connecting-IP"].presence || request.remote_ip
   end
 
   def render_too_many_requests
