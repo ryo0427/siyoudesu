@@ -119,6 +119,17 @@ RSpec.describe "パッチノート", type: :request do
   end
 
   describe "GET /result" do
+    it "画像用のカードに、サービス名と生成結果が入っている" do
+      submit("休日に14時間寝た")
+      get result_path
+      card = response.parsed_body.at_css("[data-patch-note-editor-target='card']")
+
+      expect(card.text).to include("UPDATE", "休日限定・超長時間スリープ", "休日の休息効率が向上しました。")
+      # 開発者コメントも「仕様です。」なので、サービス名と合わせて2つある
+      expect(card.text.scan("仕様です。").size).to eq 2
+      expect(response.body).to include("画像をダウンロード")
+    end
+
     it "8つの編集欄に、生成結果が入っている" do
       submit("休日に14時間寝た")
       get result_path

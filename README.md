@@ -129,7 +129,7 @@
 | JavaScript | JavaScript / esbuild |
 | AI文章生成 | OpenAI API |
 | API通信 | ruby-openai |
-| 画像変換 | html2canvas |
+| 画像変換 | html2canvas-pro |
 | データベース | 使用しない |
 | テスト | RSpec |
 | 開発環境 | Docker / Docker Compose |
@@ -171,7 +171,7 @@ AI生成は文章のみを対象とします。
 * 画像サイズ：1200×675px
 * アスペクト比：16:9
 * ファイル形式：PNG
-* 生成方法：HTML/CSSで構成した画面をhtml2canvasで画像化
+* 生成方法：HTML/CSSで構成した画面をhtml2canvas-proで画像化
 * デザイン：ポップなインディゲーム風
 生成結果の5項目とサービス名「仕様です。」を画像に掲載します。内容がない項目は表示しません。
 AIによる画像生成は使用しません。
