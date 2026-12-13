@@ -89,10 +89,17 @@ export default class extends Controller {
         }
       })
 
+      // iPhoneのSafariでも保存できるように、画像を一時的なファイル（Blob）にして渡す
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
+      const url = URL.createObjectURL(blob)
+
       const link = document.createElement("a")
-      link.href = canvas.toDataURL("image/png")
+      link.href = url
       link.download = "patch-note.png"
       link.click()
+
+      // すぐに消すと保存に失敗することがあるため、1分たってから片付ける
+      setTimeout(() => URL.revokeObjectURL(url), 60000)
     } catch {
       this.errorTarget.textContent = "画像の作成に失敗しました。もう一度お試しください。"
     } finally {
