@@ -1,1 +1,32 @@
 @import "tailwindcss";
+
+/* デザイン仕様（docs/design.md）のカラーパレット */
+@theme {
+  --color-primary: #7956d8;   /* メインカラー：主な操作のボタン、見出し */
+  --color-highlight: #ffd166; /* サブカラー：注目させたい要素 */
+  --color-coral: #ff7b89;     /* アクセント：装飾 */
+  --color-mint: #72d6b2;      /* アクセント：装飾 */
+  --color-cream: #fff9ef;     /* ページの背景 */
+  --color-card: #ffffff;      /* カードの背景 */
+  --color-ink: #292943;       /* 文字 */
+
+  /* フォント */
+  --font-sans: "M PLUS Rounded 1c", sans-serif; /* 本文：全ページの標準 */
+  --font-pixel: "DotGothic16", sans-serif;      /* 見出し・英字の飾り：class="font-pixel" で使う */
+}
+
+
+/* ボタン：全ページで同じ見た目にする */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 font-bold text-white
+      shadow-[0_4px_0_var(--color-ink)] transition hover:brightness-110
+      active:translate-y-1 active:shadow-none disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-xl border-2 border-ink bg-card px-6 py-3 font-bold text-ink
+      shadow-[0_4px_0_var(--color-ink)] transition hover:bg-cream
+      active:translate-y-1 active:shadow-none disabled:opacity-50;
+  }
+}
