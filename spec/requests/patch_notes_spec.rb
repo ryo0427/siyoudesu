@@ -128,6 +128,16 @@ RSpec.describe "パッチノート", type: :request do
       # 開発者コメントも「仕様です。」なので、サービス名と合わせて2つある
       expect(card.text.scan("仕様です。").size).to eq 2
       expect(response.body).to include("画像をダウンロード")
+      expect(response.body).to include("文章をコピー")
+      expect(response.body).to include("Xで共有")
+    end
+
+    it "共有文に入れるサービスのURLを、JavaScriptに渡している" do
+      submit("休日に14時間寝た")
+      get result_path
+      editor = response.parsed_body.at_css("[data-controller='patch-note-editor']")
+
+      expect(editor["data-patch-note-editor-share-url-value"]).to eq "http://www.example.com/"
     end
 
     it "8つの編集欄に、生成結果が入っている" do
