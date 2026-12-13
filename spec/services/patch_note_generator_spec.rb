@@ -53,6 +53,15 @@ RSpec.describe PatchNoteGenerator do
     end
   end
 
+  it "再生成なら、前回の結果もAIに渡す" do
+    stub_content(valid_json)
+    PatchNoteGenerator.new("休日に14時間寝た", previous_result: { "update_title" => "前回のタイトル" }).call
+
+    expect(client).to have_received(:chat) do |parameters:|
+      expect(parameters[:messages].last[:content]).to include("休日に14時間寝た", "前回のタイトル")
+    end
+  end
+
   it "JSONとして読めない文章なら、エラーにする" do
     stub_content('{ "update_title": "休日限')
 

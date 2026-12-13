@@ -156,6 +156,61 @@ RSpec.describe "パッチノート", type: :request do
     end
   end
 
+  describe "POST /regenerate" do
+    let(:new_patch_note) do
+      PatchNote.new(
+        update_title: "睡眠時間の上限を撤廃",
+        summary: "起床処理を見直しました。",
+        additions: [],
+        changes_and_fixes: [ "起床時刻を夕方に変更しました。" ],
+        developer_comment: "想定内の挙動です。"
+      )
+    end
+
+    it "前回の結果をもとに生成し、新しい結果に置き換える" do
+      submit("休日に14時間寝た")
+      allow(generator).to receive(:call).and_return(new_patch_note)
+      post regenerate_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["update_title"]).to eq "睡眠時間の上限を撤廃"
+      expect(PatchNoteGenerator).to have_received(:new).with("休日に14時間寝た", previous_result: patch_note.to_h)
+
+      get result_path
+      expect(response.body).to include("睡眠時間の上限を撤廃")
+    end
+
+    it "生成に失敗したら、案内を返して今の結果を残す" do
+      submit("休日に14時間寝た")
+      allow(generator).to receive(:call).and_raise(PatchNoteGenerator::Error)
+      post regenerate_path
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(response.parsed_body["error"]).to include("生成に失敗しました")
+
+      get result_path
+      expect(response.body).to include("休日限定・超長時間スリープ")
+    end
+
+    it "生成結果がなければ、生成せずに案内を返す" do
+      post regenerate_path
+
+      expect(response).to have_http_status(:not_found)
+      expect(generator).not_to have_received(:call)
+    end
+
+    it "最初の生成と合わせて6回目なら、生成せずに待つように案内する" do
+      counts = Hash.new(0)
+      allow(PatchNotesController.cache_store).to receive(:increment) { |key, *| counts[key] += 1 }
+      submit("休日に14時間寝た")
+      5.times { post regenerate_path }
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.parsed_body["error"]).to include("1分ほど待ってから")
+      expect(generator).to have_received(:call).exactly(5).times
+    end
+  end
+
   describe "POST /reset" do
     it "入力内容と生成結果が消える" do
       submit("休日に14時間寝た")

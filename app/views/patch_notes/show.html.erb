@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-3xl p-8" data-controller="patch-note-editor">
+<main class="mx-auto max-w-3xl p-8" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>">
   <h1 class="text-3xl font-bold" data-patch-note-editor-target="output"><%= @patch_note.update_title %></h1>
   <p class="mt-4" data-patch-note-editor-target="output"><%= @patch_note.summary %></p>
 
@@ -24,6 +24,10 @@
     <h2 class="mt-6 font-bold">【開発者コメント】</h2>
     <p data-patch-note-editor-target="output"><%= @patch_note.developer_comment %></p>
   </section>
+
+  <button type="button" class="mt-8 rounded bg-slate-800 px-6 py-3 text-white disabled:opacity-50"
+          data-patch-note-editor-target="button" data-action="patch-note-editor#regenerate">もう一度生成する</button>
+  <p class="mt-2 text-red-600" role="alert" data-patch-note-editor-target="error"></p>
 
   <section class="mt-10 border-t pt-6" data-action="input->patch-note-editor#update">
     <h2 class="text-xl font-bold">内容を編集する</h2>
