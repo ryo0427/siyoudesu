@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-3xl p-8" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>">
+<main class="mx-auto max-w-3xl p-8" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>">
   <%# PNG画像にする部分。1200×675pxで作り、画面の幅に合わせて縮小して表示する %>
   <div class="aspect-video overflow-hidden rounded" data-patch-note-editor-target="frame">
     <div class="flex h-[675px] w-[1200px] origin-top-left flex-col bg-slate-900 p-10 text-white" data-patch-note-editor-target="card">
@@ -44,8 +44,11 @@
             data-patch-note-editor-target="downloadButton" data-action="patch-note-editor#download">画像をダウンロード</button>
     <button type="button" class="rounded border border-slate-800 px-6 py-3 text-slate-800 disabled:opacity-50"
             data-patch-note-editor-target="copyButton" data-action="patch-note-editor#copy">文章をコピー</button>
+    <button type="button" class="rounded bg-black px-6 py-3 font-bold text-white disabled:opacity-50"
+            data-patch-note-editor-target="shareButton" data-action="patch-note-editor#share">Xで共有</button>
   </div>
   <p class="mt-2 text-red-600" role="alert" data-patch-note-editor-target="error"></p>
+  <p class="mt-2 text-slate-600" hidden data-patch-note-editor-target="shareHint">画像をダウンロードしてから共有すると、Xの投稿に画像を添付できます</p>
 
   <section class="mt-10 border-t pt-6" data-action="input->patch-note-editor#update">
     <h2 class="text-xl font-bold">内容を編集する</h2>

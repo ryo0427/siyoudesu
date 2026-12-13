@@ -3,12 +3,14 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton"]
-  static values = { url: String }
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint"]
+  static values = { url: String, shareUrl: String }
 
   connect() {
     this.update()
     this.resize()
+    // Xの投稿画面を開く環境（主にパソコン）では、押す前に読めるよう最初から案内文を出す
+    this.shareHintTarget.hidden = this.canShareImage()
   }
 
   // 1200×675pxのカードを、画面の幅に合わせて縮小する
@@ -81,16 +83,8 @@ export default class extends Controller {
     this.errorTarget.textContent = ""
 
     try {
-      const canvas = await html2canvas(this.cardTarget, {
-        scale: 1,
-        // 画像にするときは縮小をやめて、1200×675pxのまま描く
-        onclone: (_document, card) => {
-          card.style.transform = "none"
-        }
-      })
-
       // iPhoneのSafariでも保存できるように、画像を一時的なファイル（Blob）にして渡す
-      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
+      const blob = await this.createImage()
       const url = URL.createObjectURL(blob)
 
       const link = document.createElement("a")
@@ -105,6 +99,19 @@ export default class extends Controller {
     } finally {
       this.downloadButtonTarget.disabled = false
     }
+  }
+
+  // カードを、1200×675pxのPNG画像（Blob）にする
+  async createImage() {
+    const canvas = await html2canvas(this.cardTarget, {
+      scale: 1,
+      // 画像にするときは縮小をやめて、1200×675pxのまま描く
+      onclone: (_document, card) => {
+        card.style.transform = "none"
+      }
+    })
+
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
   }
 
   // 編集後の内容を、文章としてコピーする
@@ -135,6 +142,53 @@ export default class extends Controller {
     if (comment !== "") blocks.push(`【開発者コメント】\n${comment}`)
 
     return blocks.filter((block) => block !== "").join("\n\n")
+  }
+
+  // 生成結果をXに共有する
+  async share() {
+    this.errorTarget.textContent = ""
+    const text = this.shareText()
+
+    if (!this.canShareImage()) {
+      this.openXIntent(text)
+      return
+    }
+
+    this.shareButtonTarget.disabled = true
+    try {
+      const blob = await this.createImage()
+      const file = new File([blob], "patch-note.png", { type: "image/png" })
+      await navigator.share({ files: [file], text })
+    } catch (error) {
+      // 利用者が共有メニューを閉じたときは、エラーにしない
+      if (error.name !== "AbortError") {
+        this.errorTarget.textContent = "共有できませんでした。もう一度お試しください。"
+      }
+    } finally {
+      this.shareButtonTarget.disabled = false
+    }
+  }
+
+  // Xの投稿画面を新しいタブで開く
+  openXIntent(text) {
+    const url = `https://x.com/intent/post?text=${encodeURIComponent(text)}`
+    window.open(url, "_blank", "noopener")
+  }
+
+  // 画像付きで共有メニューを開ける環境か調べる
+  canShareImage() {
+    // パソコンは共有メニューにXが出ないことが多いため、スマートフォンなどタッチ操作の端末だけ共有メニューを使う
+    if (!window.matchMedia("(pointer: coarse)").matches) return false
+
+    // 画像の中身は空でも、ファイルの種類で判定できる
+    const sample = new File([""], "patch-note.png", { type: "image/png" })
+    return navigator.canShare?.({ files: [sample] }) === true
+  }
+
+  // 共有文を作る（タイトルは編集後の内容を使う）
+  shareText() {
+    const title = this.inputTargets[0].value.trim()
+    return `人生にパッチを適用しました。\n【Ver.UP】${title}\n#仕様です\n${this.shareUrlValue}`
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
