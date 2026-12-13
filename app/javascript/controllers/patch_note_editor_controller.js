@@ -1,0 +1,83 @@
+import { Controller } from "@hotwired/stimulus"
+
+// 編集欄に入力した内容を、パッチノートの表示に反映する
+export default class extends Controller {
+  static targets = ["input", "output", "section", "button", "error"]
+  static values = { url: String }
+
+  connect() {
+    this.update()
+  }
+
+  update() {
+    this.inputTargets.forEach((input, index) => {
+      const output = this.outputTargets[index]
+      output.textContent = input.value
+      output.hidden = input.value.trim() === ""
+    })
+
+    // 中身がすべて空なら、見出しごと隠す
+    this.sectionTargets.forEach((section) => {
+      section.hidden = section.querySelector("li:not([hidden]), p:not([hidden])") === null
+    })
+  }
+
+  // ページを移動せずに、もう一度生成する
+  async regenerate() {
+    if (this.edited() && !confirm("編集した内容は消えます。もう一度生成しますか？")) return
+    this.setLoading(true)
+    this.errorTarget.textContent = ""
+
+    try {
+      const response = await fetch(this.urlValue, {
+        method: "POST",
+        headers: { "X-CSRF-Token": document.querySelector("meta[name='csrf-token']").content }
+      })
+      const result = await response.json()
+
+      if (response.ok) {
+        this.replace(result)
+      } else {
+        this.errorTarget.textContent = result.error
+      }
+    } catch {
+      this.errorTarget.textContent = "再生成に失敗しました。もう一度お試しください。"
+    } finally {
+      this.setLoading(false)
+    }
+  }
+
+  // 編集欄の中身を、新しい結果に置き換える（編集欄と同じ順番に並べる）
+  replace(result) {
+    const texts = [
+      result.update_title,
+      result.summary,
+      result.additions[0],
+      result.additions[1],
+      result.changes_and_fixes[0],
+      result.changes_and_fixes[1],
+      result.changes_and_fixes[2],
+      result.developer_comment
+    ]
+
+    this.inputTargets.forEach((input, index) => {
+      input.value = texts[index] ?? ""
+      input.defaultValue = input.value
+    })
+    this.update()
+  }
+
+  // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
+  edited() {
+    return this.inputTargets.some((input) => input.value !== input.defaultValue)
+  }
+
+  // 生成中は、ボタンと編集欄を使えないようにする
+  setLoading(loading) {
+    this.buttonTarget.disabled = loading
+    this.buttonTarget.textContent = loading ? "生成中…" : "もう一度生成する"
+    this.inputTargets.forEach((input) => {
+      input.disabled = loading
+    })
+  }
+}

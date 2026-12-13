@@ -45,8 +45,9 @@ class PatchNoteGenerator
     どうしても自然に書けない場合だけ、空の配列にしてください。
   PROMPT
 
-  def initialize(event)
+  def initialize(event, previous_result: nil)
     @event = event
+    @previous_result = previous_result
   end
 
   def call
@@ -77,11 +78,26 @@ class PatchNoteGenerator
   private
 
   def user_prompt
-    <<~PROMPT
+    prompt = <<~PROMPT
       次の出来事を、ゲームのアップデート告知・パッチノート風の文章に変換してください。
 
       【入力された出来事】
       #{@event}
+    PROMPT
+
+    @previous_result ? prompt + regeneration_prompt : prompt
+  end
+
+  # 再生成のときだけ、前回の結果を参考情報として付け足す
+  def regeneration_prompt
+    <<~PROMPT
+
+      【前回の生成結果】
+      #{@previous_result.to_json}
+
+      前回とは別の切り口で、異なる面白さを目指してください。
+      タイトル、使用するゲーム用語、ユーモアの切り口、開発者コメントの表現を、前回から変えてください。
+      ただし、元の出来事の意味は変えず、出力形式も必ず守ってください。
     PROMPT
   end
 

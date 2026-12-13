@@ -119,18 +119,95 @@ RSpec.describe "パッチノート", type: :request do
   end
 
   describe "GET /result" do
-    it "空の項目は、見出しも表示しない" do
+    it "8つの編集欄に、生成結果が入っている" do
       submit("休日に14時間寝た")
       get result_path
+      page = response.parsed_body
 
-      expect(response.body).to include("【機能追加】")
-      expect(response.body).not_to include("【変更・修正】")
+      expect(page.at_css("#update_title")["value"]).to eq "休日限定・超長時間スリープ"
+      expect(page.at_css("#summary").text.strip).to eq "休日の休息効率が向上しました。"
+      expect(page.at_css("#addition_1")["value"]).to eq "長時間スリープ機能を追加しました。"
+      expect(page.at_css("#developer_comment").text.strip).to eq "仕様です。"
+    end
+
+    it "AIが出力しなかった枠は、空欄で表示する" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+
+      [ "#addition_2", "#change_1", "#change_2", "#change_3" ].each do |id|
+        expect(page.at_css(id)["value"]).to be_blank
+      end
+    end
+
+    it "編集欄と、反映先の数がそろっている" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+
+      expect(page.css("[data-patch-note-editor-target='input']").size).to eq 8
+      expect(page.css("[data-patch-note-editor-target='output']").size).to eq 8
     end
 
     it "生成結果がなければ、入力ページへ移動する" do
       get result_path
 
       expect(response).to redirect_to(new_patch_note_path)
+    end
+  end
+
+  describe "POST /regenerate" do
+    let(:new_patch_note) do
+      PatchNote.new(
+        update_title: "睡眠時間の上限を撤廃",
+        summary: "起床処理を見直しました。",
+        additions: [],
+        changes_and_fixes: [ "起床時刻を夕方に変更しました。" ],
+        developer_comment: "想定内の挙動です。"
+      )
+    end
+
+    it "前回の結果をもとに生成し、新しい結果に置き換える" do
+      submit("休日に14時間寝た")
+      allow(generator).to receive(:call).and_return(new_patch_note)
+      post regenerate_path
+
+      expect(response).to have_http_status(:ok)
+      expect(response.parsed_body["update_title"]).to eq "睡眠時間の上限を撤廃"
+      expect(PatchNoteGenerator).to have_received(:new).with("休日に14時間寝た", previous_result: patch_note.to_h)
+
+      get result_path
+      expect(response.body).to include("睡眠時間の上限を撤廃")
+    end
+
+    it "生成に失敗したら、案内を返して今の結果を残す" do
+      submit("休日に14時間寝た")
+      allow(generator).to receive(:call).and_raise(PatchNoteGenerator::Error)
+      post regenerate_path
+
+      expect(response).to have_http_status(:service_unavailable)
+      expect(response.parsed_body["error"]).to include("生成に失敗しました")
+
+      get result_path
+      expect(response.body).to include("休日限定・超長時間スリープ")
+    end
+
+    it "生成結果がなければ、生成せずに案内を返す" do
+      post regenerate_path
+
+      expect(response).to have_http_status(:not_found)
+      expect(generator).not_to have_received(:call)
+    end
+
+    it "最初の生成と合わせて6回目なら、生成せずに待つように案内する" do
+      counts = Hash.new(0)
+      allow(PatchNotesController.cache_store).to receive(:increment) { |key, *| counts[key] += 1 }
+      submit("休日に14時間寝た")
+      5.times { post regenerate_path }
+
+      expect(response).to have_http_status(:too_many_requests)
+      expect(response.parsed_body["error"]).to include("1分ほど待ってから")
+      expect(generator).to have_received(:call).exactly(5).times
     end
   end
 
