@@ -1,12 +1,20 @@
 import { Controller } from "@hotwired/stimulus"
+import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton"]
   static values = { url: String }
 
   connect() {
     this.update()
+    this.resize()
+  }
+
+  // 1200×675pxのカードを、画面の幅に合わせて縮小する
+  resize() {
+    const scale = this.frameTarget.clientWidth / 1200
+    this.cardTarget.style.transform = `scale(${scale})`
   }
 
   update() {
@@ -65,6 +73,31 @@ export default class extends Controller {
       input.defaultValue = input.value
     })
     this.update()
+  }
+
+  // カードをPNG画像にして、ダウンロードする
+  async download() {
+    this.downloadButtonTarget.disabled = true
+    this.errorTarget.textContent = ""
+
+    try {
+      const canvas = await html2canvas(this.cardTarget, {
+        scale: 1,
+        // 画像にするときは縮小をやめて、1200×675pxのまま描く
+        onclone: (_document, card) => {
+          card.style.transform = "none"
+        }
+      })
+
+      const link = document.createElement("a")
+      link.href = canvas.toDataURL("image/png")
+      link.download = "patch-note.png"
+      link.click()
+    } catch {
+      this.errorTarget.textContent = "画像の作成に失敗しました。もう一度お試しください。"
+    } finally {
+      this.downloadButtonTarget.disabled = false
+    }
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
