@@ -17,6 +17,9 @@ Rails.application.routes.draw do
   post "new" => "patch_notes#create"
   get "result" => "patch_notes#show", as: :result
 
+  # 同じ出来事から、もう一度生成する
+  post "regenerate" => "patch_notes#regenerate", as: :regenerate
+
   # 入力内容と生成結果をリセットする
   post "reset" => "patch_notes#reset", as: :reset
 end

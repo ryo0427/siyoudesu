@@ -1,5 +1,5 @@
 class PatchNotesController < ApplicationController
-  rate_limit to: 5, within: 1.minute, only: :create, by: -> { client_ip }, with: -> {
+  rate_limit to: 5, within: 1.minute, only: [ :create, :regenerate ], by: -> { client_ip }, with: -> {
     render_too_many_requests }
   def new
     @event_input = EventInput.new(content: session[:event_content])
@@ -9,8 +9,9 @@ class PatchNotesController < ApplicationController
     @event_input = EventInput.new(event_input_params)
     return render :new, status: :unprocessable_content if @event_input.invalid?
 
+    patch_note = PatchNoteGenerator.new(@event_input.content).call
     session[:event_content] = @event_input.content
-    session[:patch_note] = PatchNoteGenerator.new(@event_input.content).call.to_h
+    session[:patch_note] = patch_note.to_h
     redirect_to result_path, status: :see_other
   rescue PatchNoteGenerator::Error => e
     Rails.logger.error("#{e.class}: #{e.message}")
@@ -22,6 +23,18 @@ class PatchNotesController < ApplicationController
     return redirect_to new_patch_note_path if session[:patch_note].blank?
 
     @patch_note = PatchNote.new(session[:patch_note])
+  end
+
+  # 画面を移動せずに結果を置き換えるため、HTMLではなくJSONを返す
+  def regenerate
+    return render json: { error: "生成結果が見つかりません。入力ページからやり直してください。" }, status: :not_found if session[:patch_note].blank?
+
+    patch_note = PatchNoteGenerator.new(session[:event_content], previous_result: session[:patch_note]).call
+    session[:patch_note] = patch_note.to_h
+    render json: patch_note.to_h
+  rescue PatchNoteGenerator::Error => e
+    Rails.logger.error("#{e.class}: #{e.message}")
+    render json: { error: generation_error_message(e) }, status: :service_unavailable
   end
 
   def reset
@@ -41,8 +54,11 @@ class PatchNotesController < ApplicationController
   end
 
   def render_too_many_requests
+    message = "続けて生成できる回数を超えました。1分ほど待ってから、もう一度お試しください。"
+    return render json: { error: message }, status: :too_many_requests if action_name == "regenerate"
+
     @event_input = EventInput.new(event_input_params)
-    flash.now[:alert] = "続けて生成できる回数を超えました。1分ほど待ってから、もう一度お試しください。"
+    flash.now[:alert] = message
     render :new, status: :too_many_requests
   end
 
