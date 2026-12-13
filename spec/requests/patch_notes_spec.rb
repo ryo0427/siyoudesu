@@ -128,6 +128,7 @@ RSpec.describe "パッチノート", type: :request do
       # 開発者コメントも「仕様です。」なので、サービス名と合わせて2つある
       expect(card.text.scan("仕様です。").size).to eq 2
       expect(response.body).to include("画像をダウンロード")
+      expect(response.body).to include("文章をコピー")
     end
 
     it "8つの編集欄に、生成結果が入っている" do

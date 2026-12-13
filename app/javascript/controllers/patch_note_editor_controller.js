@@ -3,7 +3,7 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton"]
   static values = { url: String }
 
   connect() {
@@ -105,6 +105,36 @@ export default class extends Controller {
     } finally {
       this.downloadButtonTarget.disabled = false
     }
+  }
+
+  // 編集後の内容を、文章としてコピーする
+  async copy() {
+    this.errorTarget.textContent = ""
+
+    try {
+      await navigator.clipboard.writeText(this.copyText())
+      this.copyButtonTarget.textContent = "コピーしました"
+      setTimeout(() => {
+        this.copyButtonTarget.textContent = "文章をコピー"
+      }, 2000)
+    } catch {
+      this.errorTarget.textContent = "コピーできませんでした。もう一度お試しください。"
+    }
+  }
+
+  // 編集欄の内容を、見出し付きの文章にまとめる（空欄の項目は入れない）
+  copyText() {
+    const values = this.inputTargets.map((input) => input.value.trim())
+    const additions = values.slice(2, 4).filter((value) => value !== "")
+    const changes = values.slice(4, 7).filter((value) => value !== "")
+    const comment = values[7]
+
+    const blocks = [values.slice(0, 2).filter((value) => value !== "").join("\n")]
+    if (additions.length > 0) blocks.push(["【機能追加】", ...additions.map((text) => `・${text}`)].join("\n"))
+    if (changes.length > 0) blocks.push(["【変更・修正】", ...changes.map((text) => `・${text}`)].join("\n"))
+    if (comment !== "") blocks.push(`【開発者コメント】\n${comment}`)
+
+    return blocks.filter((block) => block !== "").join("\n\n")
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
