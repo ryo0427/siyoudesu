@@ -1,0 +1,83 @@
+name: CI
+
+# developとmainへのPR、およびマージ後（push）に実行する
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+# リポジトリの読み取りだけを許可する
+permissions:
+  contents: read
+
+jobs:
+  # コードの書き方とセキュリティのチェック
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+
+      - name: Run RuboCop
+        run: bundle exec rubocop --parallel
+
+      - name: Run Brakeman
+        run: bundle exec brakeman --no-pager
+
+      - name: Run bundler-audit
+        run: bin/bundler-audit
+
+      - name: Run yarn audit
+        run: yarn audit
+
+  # テスト
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      RAILS_ENV: test
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: .ruby-version
+          bundler-cache: true
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: yarn
+
+      - name: Install JavaScript packages
+        run: yarn install --frozen-lockfile
+
+      - name: Build JavaScript and CSS
+        run: |
+          yarn build
+          yarn build:css
+
+      - name: Run RSpec
+        run: bundle exec rspec
+
+      - name: Upload test log
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-log
+          path: log/test.log
+          retention-days: 7

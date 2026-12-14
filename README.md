@@ -125,13 +125,18 @@
 |---|---|
 | バックエンド | Ruby on Rails |
 | テンプレートエンジン | ERB |
+| フロントエンド | Hotwire（Turbo / Stimulus） |
 | CSS | Tailwind CSS |
 | JavaScript | JavaScript / esbuild |
+| フォント | Google Fonts（DotGothic16 / M PLUS Rounded 1c） |
 | AI文章生成 | OpenAI API |
 | API通信 | ruby-openai |
 | 画像変換 | html2canvas-pro |
+| コピー・共有 | Clipboard API / Web Share API |
 | データベース | 使用しない |
 | テスト | RSpec |
+| コード品質 | RuboCop / Brakeman |
+| CI | GitHub Actions |
 | 開発環境 | Docker / Docker Compose |
 | デプロイ | Render |
 | バージョン管理 | Git / GitHub |
