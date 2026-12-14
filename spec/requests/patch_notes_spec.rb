@@ -22,11 +22,24 @@ RSpec.describe "パッチノート", type: :request do
   end
 
   describe "GET /new" do
-    it "入力ページが表示される" do
-      get new_patch_note_path
+    before { get new_patch_note_path }
 
+    it "見出しが、入力欄のラベルになっている" do
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("出来事を入力する")
+      label = response.parsed_body.at_css("h1 label")
+
+      expect(label.text).to eq "最近あった出来事や失敗は？"
+      expect(label["for"]).to eq "event_input_content"
+    end
+
+    it "入力例と、個人情報の注意書きが表示される" do
+      expect(response.body).to include("入力例", "個人情報")
+    end
+
+    it "生成中のロード画面がある" do
+      loading = response.parsed_body.at_css("[role='status']")
+
+      expect(loading.text).to include("NOW LOADING")
     end
   end
 
