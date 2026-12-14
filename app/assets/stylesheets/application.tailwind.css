@@ -6,32 +6,44 @@
   --color-highlight: #ffd166; /* サブカラー：注目させたい要素 */
   --color-coral: #ff7b89;     /* アクセント：装飾 */
   --color-mint: #72d6b2;      /* アクセント：装飾 */
-  --color-cream: #fff9ef;     /* ページの背景 */
+  --color-cream: #f6eddc;     /* ページの背景 */
   --color-card: #ffffff;      /* カードの背景 */
   --color-ink: #292943;       /* 文字 */
 
   /* フォント */
   --font-sans: "M PLUS Rounded 1c", sans-serif; /* 本文：全ページの標準 */
   --font-pixel: "DotGothic16", sans-serif;      /* 見出し・英字の飾り：class="font-pixel" で使う */
-}
 
+  /* ロード画面のバー：8段階でカクカク動かし、ドット絵のゲームらしくする */
+  --animate-loading: loading 1.6s steps(8) infinite;
+
+  @keyframes loading {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(250%); }
+  }
+}
 
 /* ボタン：全ページで同じ見た目にする */
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-xl bg-primary px-6 py-3 font-bold text-white
+    @apply inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 font-bold text-white
       shadow-[0_4px_0_var(--color-ink)] transition hover:brightness-110
       active:translate-y-1 active:shadow-none disabled:opacity-50;
   }
 
   .btn-secondary {
-    @apply inline-flex items-center justify-center rounded-xl border-2 border-ink bg-card px-6 py-3 font-bold text-ink
+    @apply inline-flex items-center justify-center rounded-lg border-2 border-ink bg-card px-6 py-3 font-bold text-ink
       shadow-[0_4px_0_var(--color-ink)] transition hover:bg-cream
       active:translate-y-1 active:shadow-none disabled:opacity-50;
   }
 
-  /* カード：白い背景に紺の枠と影。ボタンと同じ影でそろえる */
+  /* カード（補足の要素）：枠線なし。背景との色の差で区切る */
   .panel {
+    @apply rounded-2xl bg-card p-6;
+  }
+
+  /* カード（主役の要素）：紺の枠と影。ボタンと同じ影でそろえる */
+  .panel-main {
     @apply rounded-2xl border-2 border-ink bg-card p-6 shadow-[0_4px_0_var(--color-ink)];
   }
 }
