@@ -22,11 +22,31 @@ RSpec.describe "パッチノート", type: :request do
   end
 
   describe "GET /new" do
-    it "入力ページが表示される" do
-      get new_patch_note_path
+    before { get new_patch_note_path }
 
+    it "見出しが、入力欄のラベルになっている" do
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("出来事を入力する")
+      label = response.parsed_body.at_css("h1 label")
+
+      expect(label.text).to eq "最近あった出来事や失敗は？"
+      expect(label["for"]).to eq "event_input_content"
+    end
+
+    it "入力例と、個人情報の注意書きが表示される" do
+      expect(response.body).to include("入力例", "個人情報")
+    end
+
+    it "生成中のロード画面がある" do
+      loading = response.parsed_body.at_css("[role='status']")
+
+      expect(loading.text).to include("NOW LOADING")
+    end
+
+    it "ヘッダーのロゴから、トップページへ戻れる" do
+      logo = response.parsed_body.at_css("header a")
+
+      expect(logo.text).to eq "仕様です。"
+      expect(logo["href"]).to eq root_path
     end
   end
 
@@ -103,6 +123,15 @@ RSpec.describe "パッチノート", type: :request do
       expect(store).to have_received(:increment).with(a_string_ending_with(":203.0.113.25"), any_args)
     end
 
+    it "入力エラーの送信は、生成の回数に数えない" do
+      store = PatchNotesController.cache_store
+      allow(store).to receive(:increment).and_return(1)
+      submit("")
+      submit("あ" * 141)
+
+      expect(store).not_to have_received(:increment)
+    end
+
     it "入力も結果も上限いっぱいでも、セッションに保存できる" do
       longest = PatchNote.new(
         update_title: "あ" * 30,
@@ -138,6 +167,26 @@ RSpec.describe "パッチノート", type: :request do
       editor = response.parsed_body.at_css("[data-controller='patch-note-editor']")
 
       expect(editor["data-patch-note-editor-share-url-value"]).to eq "http://www.example.com/"
+    end
+
+    it "再生成中に表示するロード画面と、それを表示する親の要素がある" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+
+      expect(page.at_css("[role='status']").text).to include("NOW LOADING")
+      expect(page.at_css("[data-controller='patch-note-editor']")["class"]).to include("group")
+    end
+
+    it "スマートフォン用の文字のカードに、画像と同じ順番で生成結果が入っている" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+      outputs = page.css("[data-patch-note-editor-target='output']").map { |element| element.text.strip }
+      mobile_outputs = page.css("[data-patch-note-editor-target='mobileOutput']").map { |element| element.text.strip }
+
+      expect(mobile_outputs.size).to eq 8
+      expect(mobile_outputs).to eq outputs
     end
 
     it "8つの編集欄に、生成結果が入っている" do

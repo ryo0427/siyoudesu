@@ -3,14 +3,26 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput"]
   static values = { url: String, shareUrl: String }
 
   connect() {
     this.update()
     this.resize()
-    // Xの投稿画面を開く環境（主にパソコン）では、押す前に読めるよう最初から案内文を出す
-    this.shareHintTarget.hidden = this.canShareImage()
+    // Webフォントの読み込みが終わると文字の幅が変わるため、測り直す
+    document.fonts.ready.then(() => this.fit())
+    // 画像付きで共有できる端末（主にスマートフォン）では、案内文を隠し「Xで共有」を目立たせる
+    // それ以外（主にパソコン）では、押す前に読めるよう最初から案内文を出す
+    const canShare = this.canShareImage()
+    this.shareHintTarget.hidden = canShare
+    if (canShare) this.emphasizeShare()
+  }
+
+  // 「画像をダウンロード」と「Xで共有」の見た目を入れ替え、「Xで共有」を先頭に並べる
+  emphasizeShare() {
+    this.downloadButtonTarget.classList.replace("btn-primary", "btn-secondary")
+    this.shareButtonTarget.classList.replace("btn-secondary", "btn-primary")
+    this.shareButtonTarget.classList.add("order-first")
   }
 
   // 1200×675pxのカードを、画面の幅に合わせて縮小する
@@ -21,15 +33,27 @@ export default class extends Controller {
 
   update() {
     this.inputTargets.forEach((input, index) => {
-      const output = this.outputTargets[index]
-      output.textContent = input.value
-      output.hidden = input.value.trim() === ""
+      // 画像用とスマートフォン用の2か所に、同じ内容を反映する
+      const outputs = [this.outputTargets[index], this.mobileOutputTargets[index]]
+      outputs.forEach((output) => {
+        output.textContent = input.value
+        output.hidden = input.value.trim() === ""
+      })
     })
 
     // 中身がすべて空なら、見出しごと隠す
     this.sectionTargets.forEach((section) => {
       section.hidden = section.querySelector("li:not([hidden]), p:not([hidden])") === null
     })
+    this.fit()
+  }
+
+  // 内容が白いカードに収まるまで、文字を1pxずつ小さくする
+  fit() {
+    for (let size = 26; size >= 12; size--) {
+      this.sheetTarget.style.fontSize = `${size}px`
+      if (this.sheetTarget.scrollHeight <= this.sheetTarget.clientHeight) break
+    }
   }
 
   // ページを移動せずに、もう一度生成する
@@ -203,5 +227,11 @@ export default class extends Controller {
     this.inputTargets.forEach((input) => {
       input.disabled = loading
     })
+    // 入力ページと同じロード画面を表示する（aria-busy="true" の間だけ表示される）
+    if (loading) {
+      this.element.setAttribute("aria-busy", "true")
+    } else {
+      this.element.removeAttribute("aria-busy")
+    }
   }
 }

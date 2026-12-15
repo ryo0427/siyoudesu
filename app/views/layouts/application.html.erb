@@ -18,12 +18,23 @@
     <link rel="icon" href="/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="/icon.png">
 
+    <%# Google Fontsから、見出し用（DotGothic16）と本文用（M PLUS Rounded 1c）のフォントを読み込む %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=M+PLUS+Rounded+1c:wght@400;700&display=swap">
+
     <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_include_tag "application", "data-turbo-track": "reload", type: "module" %>
   </head>
 
-  <body>
+  <body class="bg-cream text-ink">
+    <%# トップページはタイトル画面と重複するため、ヘッダーを出さない %>
+    <% unless current_page?(root_path) %>
+      <header class="px-6 pt-6">
+        <%= link_to "仕様です。", root_path, class: "font-pixel text-xl text-primary" %>
+      </header>
+    <% end %>
     <%= yield %>
   </body>
 </html>

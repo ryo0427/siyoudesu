@@ -2,11 +2,33 @@ require "rails_helper"
 
 RSpec.describe "トップページ", type: :request do
   describe "GET /" do
-    it "サービス名と利用開始ボタンが表示される" do
-      get root_path
+    before { get root_path }
 
+    it "タイトル画面に、サービス名・サブタイトル・キャッチコピーが表示される" do
       expect(response).to have_http_status(:ok)
-      expect(response.body).to include("仕様です。", "はじめる")
+      expect(response.body).to include("仕様です。", "LIFE PATCH NOTE GENERATOR", "あなたの人生の不具合、仕様にします。")
+    end
+
+    it "はじめるボタンが、タイトル画面とページの最後の2か所にある" do
+      buttons = response.parsed_body.css("form[action='#{reset_path}'] button")
+
+      expect(buttons.size).to eq 2
+      expect(buttons.map(&:text)).to all(include("はじめる"))
+    end
+
+    it "利用方法の3ステップが表示される" do
+      steps = response.parsed_body.css("ol li")
+
+      expect(steps.size).to eq 3
+      expect(steps.text).to include("STEP 1", "STEP 2", "STEP 3")
+    end
+
+    it "生成サンプルが、パッチノートの形で表示される" do
+      expect(response.body).to include("生成サンプル", "機能追加", "変更・修正", "開発者コメント")
+    end
+
+    it "タイトル画面と重複するため、ヘッダーを表示しない" do
+      expect(response.parsed_body.css("header")).to be_empty
     end
   end
 end

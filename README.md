@@ -113,9 +113,19 @@
 | 入力画面 | 出来事の入力、生成操作 |
 | 結果画面 | 生成結果の表示・編集・再生成・画像保存・共有 |
 
-基本的な画面遷移は以下のとおりです。
+### 画面遷移図
 
-**トップページ → 入力画面 → 結果画面 → 画像保存・共有**
+```mermaid
+flowchart LR
+  top["トップページ<br>/"] -->|はじめる<br>（入力内容をリセット）| input["入力ページ<br>/new"]
+  input -->|生成に成功| result["結果ページ<br>/result"]
+  input -->|入力エラー・APIエラー| input
+  result -->|再生成| result
+  result -->|出来事を書き直す<br>（入力内容を残す）| input
+  result -->|新しい出来事で作る<br>（リセット）| input
+  result -->|ロゴ（リセットしない）| top
+  result -.->|PNGダウンロード・コピー・X共有| share(["画像保存・共有"])
+```
 
 ---
 
@@ -125,13 +135,18 @@
 |---|---|
 | バックエンド | Ruby on Rails |
 | テンプレートエンジン | ERB |
+| フロントエンド | Hotwire（Turbo / Stimulus） |
 | CSS | Tailwind CSS |
 | JavaScript | JavaScript / esbuild |
+| フォント | Google Fonts（DotGothic16 / M PLUS Rounded 1c） |
 | AI文章生成 | OpenAI API |
 | API通信 | ruby-openai |
 | 画像変換 | html2canvas-pro |
+| コピー・共有 | Clipboard API / Web Share API |
 | データベース | 使用しない |
 | テスト | RSpec |
+| コード品質 | RuboCop / Brakeman |
+| CI | GitHub Actions |
 | 開発環境 | Docker / Docker Compose |
 | デプロイ | Render |
 | バージョン管理 | Git / GitHub |
@@ -182,6 +197,17 @@ AIによる画像生成は使用しません。
 - ユーザー情報を保存しない。
 - 生成履歴を保存しない。
 - 生成結果は一時的な状態として扱い、永続的な保存は行わない。
+
+#### データの保存先
+
+データベースは使用しないため、ER図はありません。
+ページ間で必要なデータは、Railsのセッションに一時的に保存します。
+
+| 保存するデータ | 保存先 | 用途 |
+|---|---|---|
+| 入力した出来事 | セッション（`event_content`） | 入力ページに戻ったときの復元・再生成 |
+| 生成結果（5項目） | セッション（`patch_note`） | 結果ページの表示・再生成時の参考情報 |
+| 編集中の内容 | ブラウザ上のみ | プレビュー・PNG画像への反映（サーバーには送らない） |
 
 ---
 

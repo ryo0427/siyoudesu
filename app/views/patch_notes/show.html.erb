@@ -1,80 +1,119 @@
-<main class="mx-auto max-w-3xl p-8" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>">
+<main class="group mx-auto max-w-3xl px-6 py-10" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>">
+  <%# スマートフォン用：縮小した画像では読めないため、同じ内容を読める大きさで表示する %>
+  <article class="panel-main sm:hidden">
+    <div class="flex justify-between font-pixel text-sm text-primary">
+      <p>UPDATE ─ PATCH NOTES</p>
+      <p>仕様です。</p>
+    </div>
+    <h2 class="mt-4 font-pixel text-2xl" data-patch-note-editor-target="mobileOutput"><%= @patch_note.update_title %></h2>
+    <p class="mt-2" data-patch-note-editor-target="mobileOutput"><%= @patch_note.summary %></p>
+
+    <section data-patch-note-editor-target="section">
+      <h3 class="mt-6 inline-block rounded-lg bg-mint px-2 font-bold">機能追加</h3>
+      <ul class="mt-2 list-disc pl-6 leading-relaxed">
+        <% 2.times do |index| %>
+          <li data-patch-note-editor-target="mobileOutput"><%= @patch_note.additions[index] %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section data-patch-note-editor-target="section">
+      <h3 class="mt-6 inline-block rounded-lg bg-coral px-2 font-bold">変更・修正</h3>
+      <ul class="mt-2 list-disc pl-6 leading-relaxed">
+        <% 3.times do |index| %>
+          <li data-patch-note-editor-target="mobileOutput"><%= @patch_note.changes_and_fixes[index] %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="mt-6 rounded-lg bg-cream p-4" data-patch-note-editor-target="section">
+      <h3 class="font-bold">開発者コメント</h3>
+      <p class="mt-1" data-patch-note-editor-target="mobileOutput"><%= @patch_note.developer_comment %></p>
+    </section>
+  </article>
+
+  <h2 class="mt-10 font-pixel text-2xl text-primary sm:hidden">保存・共有される画像</h2>
   <%# PNG画像にする部分。1200×675pxで作り、画面の幅に合わせて縮小して表示する %>
-  <div class="aspect-video overflow-hidden rounded" data-patch-note-editor-target="frame">
-    <div class="flex h-[675px] w-[1200px] origin-top-left flex-col bg-slate-900 p-10 text-white" data-patch-note-editor-target="card">
-      <div class="flex justify-between text-xl font-bold text-amber-300">
-        <p>UPDATE ─ PATCH NOTES</p>
-        <p>仕様です。</p>
-      </div>
+  <div class="mt-4 aspect-video overflow-hidden rounded-2xl sm:mt-0" data-patch-note-editor-target="frame">
+    <div class="flex h-[675px] w-[1200px] origin-top-left bg-primary p-8" data-patch-note-editor-target="card">
+      <div class="flex flex-1 flex-col overflow-hidden rounded-2xl bg-card p-10 wrap-break-word text-ink" data-patch-note-editor-target="sheet">
+        <div class="flex justify-between font-pixel text-[0.8em] text-primary">
+          <p>UPDATE ─ PATCH NOTES</p>
+          <p>仕様です。</p>
+        </div>
 
-      <h1 class="mt-4 text-4xl font-bold" data-patch-note-editor-target="output"><%= @patch_note.update_title %></h1>
-      <p class="mt-3 text-xl" data-patch-note-editor-target="output"><%= @patch_note.summary %></p>
+        <h1 class="mt-4 font-pixel text-[1.9em] leading-tight" data-patch-note-editor-target="output"><%= @patch_note.update_title %></h1>
+        <p class="mt-3 text-[1.1em]" data-patch-note-editor-target="output"><%= @patch_note.summary %></p>
 
-      <div class="mt-7 grid grid-cols-2 gap-10 text-lg">
-        <section data-patch-note-editor-target="section">
-          <h2 class="font-bold text-amber-300">【機能追加】</h2>
-          <ul class="list-disc pl-6">
-            <% 2.times do |index| %>
-              <li data-patch-note-editor-target="output"><%= @patch_note.additions[index] %></li>
-            <% end %>
-          </ul>
+        <div class="mt-7 grid grid-cols-2 gap-10">
+          <section data-patch-note-editor-target="section">
+            <h2 class="inline-block rounded-lg bg-mint px-3 font-bold">機能追加</h2>
+            <ul class="mt-2 list-disc pl-6">
+              <% 2.times do |index| %>
+                <li data-patch-note-editor-target="output"><%= @patch_note.additions[index] %></li>
+              <% end %>
+            </ul>
+          </section>
+
+          <section data-patch-note-editor-target="section">
+            <h2 class="inline-block rounded-lg bg-coral px-3 font-bold">変更・修正</h2>
+            <ul class="mt-2 list-disc pl-6">
+              <% 3.times do |index| %>
+                <li data-patch-note-editor-target="output"><%= @patch_note.changes_and_fixes[index] %></li>
+              <% end %>
+            </ul>
+          </section>
+        </div>
+
+        <section class="mt-auto rounded-lg bg-cream p-6" data-patch-note-editor-target="section">
+          <h2 class="font-bold">開発者コメント</h2>
+          <p class="mt-1" data-patch-note-editor-target="output"><%= @patch_note.developer_comment %></p>
         </section>
-
-        <section data-patch-note-editor-target="section">
-          <h2 class="font-bold text-amber-300">【変更・修正】</h2>
-          <ul class="list-disc pl-6">
-            <% 3.times do |index| %>
-              <li data-patch-note-editor-target="output"><%= @patch_note.changes_and_fixes[index] %></li>
-            <% end %>
-          </ul>
-        </section>
       </div>
-
-      <section class="mt-auto rounded bg-slate-800 p-6 text-lg" data-patch-note-editor-target="section">
-        <h2 class="font-bold text-amber-300">【開発者コメント】</h2>
-        <p data-patch-note-editor-target="output"><%= @patch_note.developer_comment %></p>
-      </section>
     </div>
   </div>
 
-  <div class="mt-8 flex flex-wrap gap-4">
-    <button type="button" class="rounded bg-slate-800 px-6 py-3 text-white disabled:opacity-50"
-            data-patch-note-editor-target="button" data-action="patch-note-editor#regenerate">もう一度生成する</button>
-    <button type="button" class="rounded bg-amber-500 px-6 py-3 font-bold text-slate-900 disabled:opacity-50"
+  <div class="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+    <button type="button" class="btn-primary"
             data-patch-note-editor-target="downloadButton" data-action="patch-note-editor#download">画像をダウンロード</button>
-    <button type="button" class="rounded border border-slate-800 px-6 py-3 text-slate-800 disabled:opacity-50"
-            data-patch-note-editor-target="copyButton" data-action="patch-note-editor#copy">文章をコピー</button>
-    <button type="button" class="rounded bg-black px-6 py-3 font-bold text-white disabled:opacity-50"
+    <button type="button" class="btn-secondary"
             data-patch-note-editor-target="shareButton" data-action="patch-note-editor#share">Xで共有</button>
+    <button type="button" class="btn-secondary"
+            data-patch-note-editor-target="copyButton" data-action="patch-note-editor#copy">文章をコピー</button>
+    <button type="button" class="btn-secondary"
+            data-patch-note-editor-target="button" data-action="patch-note-editor#regenerate">もう一度生成する</button>
   </div>
-  <p class="mt-2 text-red-600" role="alert" data-patch-note-editor-target="error"></p>
-  <p class="mt-2 text-slate-600" hidden data-patch-note-editor-target="shareHint">画像をダウンロードしてから共有すると、Xの投稿に画像を添付できます</p>
+  <p class="alert mt-3 empty:hidden" role="alert" data-patch-note-editor-target="error"></p>
+  <p class="mt-3 text-ink/70" hidden data-patch-note-editor-target="shareHint">画像をダウンロードしてから共有すると、Xの投稿に画像を添付できます</p>
 
-  <section class="mt-10 border-t pt-6" data-action="input->patch-note-editor#update">
-    <h2 class="text-xl font-bold">内容を編集する</h2>
+  <section class="panel mt-10" data-action="input->patch-note-editor#update">
+    <h2 class="font-pixel text-2xl text-primary">内容を編集する</h2>
+    <% field_class = "mt-2 w-full rounded-lg border-2 border-ink/20 bg-card p-3 outline-none focus:border-primary" %>
 
-    <%= label_tag :update_title, "タイトル（30文字まで）", class: "mt-4 block font-bold" %>
-    <%= text_field_tag :update_title, @patch_note.update_title, maxlength: 30, autocomplete: "off", class: "mt-1 w-full rounded border p-2", data: { patch_note_editor_target: "input" } %>
+    <%= label_tag :update_title, "タイトル（30文字まで）", class: "mt-6 block font-bold" %>
+    <%= text_field_tag :update_title, @patch_note.update_title, maxlength: 30, autocomplete: "off", class: field_class, data: { patch_note_editor_target: "input" } %>
 
-    <%= label_tag :summary, "概要（80文字まで）", class: "mt-4 block font-bold" %>
-    <%= text_area_tag :summary, @patch_note.summary, rows: 3, maxlength: 80, autocomplete: "off", class: "mt-1 w-full rounded border p-2", data: { patch_note_editor_target: "input" } %>
+    <%= label_tag :summary, "概要（80文字まで）", class: "mt-6 block font-bold" %>
+    <%= text_area_tag :summary, @patch_note.summary, rows: 3, maxlength: 80, autocomplete: "off", class: "#{field_class} resize-none leading-relaxed", data: { patch_note_editor_target: "input" } %>
 
     <% 2.times do |index| %>
-      <%= label_tag "addition_#{index + 1}", "機能追加 #{index + 1}（50文字まで）", class: "mt-4 block font-bold" %>
-      <%= text_field_tag "addition_#{index + 1}", @patch_note.additions[index], maxlength: 50, autocomplete: "off", class: "mt-1 w-full rounded border p-2", data: { patch_note_editor_target: "input" } %>
+      <%= label_tag "addition_#{index + 1}", "機能追加 #{index + 1}（50文字まで）", class: "mt-6 block font-bold" %>
+      <%= text_field_tag "addition_#{index + 1}", @patch_note.additions[index], maxlength: 50, autocomplete: "off", class: field_class, data: { patch_note_editor_target: "input" } %>
     <% end %>
 
     <% 3.times do |index| %>
-      <%= label_tag "change_#{index + 1}", "変更・修正 #{index + 1}（50文字まで）", class: "mt-4 block font-bold" %>
-      <%= text_field_tag "change_#{index + 1}", @patch_note.changes_and_fixes[index], maxlength: 50, autocomplete: "off", class: "mt-1 w-full rounded border p-2", data: { patch_note_editor_target: "input" } %>
+      <%= label_tag "change_#{index + 1}", "変更・修正 #{index + 1}（50文字まで）", class: "mt-6 block font-bold" %>
+      <%= text_field_tag "change_#{index + 1}", @patch_note.changes_and_fixes[index], maxlength: 50, autocomplete: "off", class: field_class, data: { patch_note_editor_target: "input" } %>
     <% end %>
 
-    <%= label_tag :developer_comment, "開発者コメント（80文字まで）", class: "mt-4 block font-bold" %>
-    <%= text_area_tag :developer_comment, @patch_note.developer_comment, rows: 3, maxlength: 80, autocomplete: "off", class: "mt-1 w-full rounded border p-2", data: { patch_note_editor_target: "input" } %>
+    <%= label_tag :developer_comment, "開発者コメント（80文字まで）", class: "mt-6 block font-bold" %>
+    <%= text_area_tag :developer_comment, @patch_note.developer_comment, rows: 3, maxlength: 80, autocomplete: "off", class: "#{field_class} resize-none leading-relaxed", data: { patch_note_editor_target: "input" } %>
   </section>
 
-  <div class="mt-8 flex items-center gap-4">
-    <%= link_to "入力内容を修正する", new_patch_note_path, class: "underline" %>
-    <%= button_to "新しい出来事で作る", reset_path, class: "px-6 py-3 rounded bg-slate-800 text-white" %>
+  <div class="mt-10 flex flex-col gap-3 sm:flex-row">
+    <%= link_to "出来事を書き直す", new_patch_note_path, class: "btn-secondary" %>
+    <%= button_to "新しい出来事で作る", reset_path, class: "btn-secondary w-full" %>
   </div>
+
+  <%= render "shared/loading" %>
 </main>
