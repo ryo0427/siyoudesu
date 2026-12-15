@@ -121,7 +121,7 @@ flowchart LR
   input -->|生成に成功| result["結果ページ<br>/result"]
   input -->|入力エラー・APIエラー| input
   result -->|再生成| result
-  result -->|入力内容を修正する<br>（入力内容を残す）| input
+  result -->|出来事を書き直す<br>（入力内容を残す）| input
   result -->|新しい出来事で作る<br>（リセット）| input
   result -->|ロゴ（リセットしない）| top
   result -.->|PNGダウンロード・コピー・X共有| share(["画像保存・共有"])

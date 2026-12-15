@@ -26,5 +26,9 @@ RSpec.describe "トップページ", type: :request do
     it "生成サンプルが、パッチノートの形で表示される" do
       expect(response.body).to include("生成サンプル", "機能追加", "変更・修正", "開発者コメント")
     end
+
+    it "タイトル画面と重複するため、ヘッダーを表示しない" do
+      expect(response.parsed_body.css("header")).to be_empty
+    end
   end
 end
