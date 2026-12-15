@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-3xl px-4 py-8 sm:px-8" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>">
+<main class="group mx-auto max-w-3xl px-6 py-10" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>">
   <%# スマートフォン用：縮小した画像では読めないため、同じ内容を読める大きさで表示する %>
   <article class="panel-main sm:hidden">
     <div class="flex justify-between font-pixel text-sm text-primary">
@@ -32,9 +32,9 @@
     </section>
   </article>
 
-  <h2 class="mt-8 font-bold sm:hidden">ダウンロード・共有される画像</h2>
+  <h2 class="mt-10 font-pixel text-2xl text-primary sm:hidden">保存・共有される画像</h2>
   <%# PNG画像にする部分。1200×675pxで作り、画面の幅に合わせて縮小して表示する %>
-  <div class="mt-2 aspect-video overflow-hidden rounded-2xl sm:mt-0" data-patch-note-editor-target="frame">
+  <div class="mt-4 aspect-video overflow-hidden rounded-2xl sm:mt-0" data-patch-note-editor-target="frame">
     <div class="flex h-[675px] w-[1200px] origin-top-left bg-primary p-8" data-patch-note-editor-target="card">
       <div class="flex flex-1 flex-col overflow-hidden rounded-2xl bg-card p-10 wrap-break-word text-ink" data-patch-note-editor-target="sheet">
         <div class="flex justify-between font-pixel text-[0.8em] text-primary">
@@ -83,7 +83,7 @@
     <button type="button" class="btn-secondary"
             data-patch-note-editor-target="button" data-action="patch-note-editor#regenerate">もう一度生成する</button>
   </div>
-  <p class="mt-3 font-bold text-red-700" role="alert" data-patch-note-editor-target="error"></p>
+  <p class="alert mt-3 empty:hidden" role="alert" data-patch-note-editor-target="error"></p>
   <p class="mt-3 text-ink/70" hidden data-patch-note-editor-target="shareHint">画像をダウンロードしてから共有すると、Xの投稿に画像を添付できます</p>
 
   <section class="panel mt-10" data-action="input->patch-note-editor#update">
@@ -114,4 +114,6 @@
     <%= link_to "出来事を書き直す", new_patch_note_path, class: "btn-secondary" %>
     <%= button_to "新しい出来事で作る", reset_path, class: "btn-secondary w-full" %>
   </div>
+
+  <%= render "shared/loading" %>
 </main>

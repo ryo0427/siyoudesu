@@ -169,6 +169,15 @@ RSpec.describe "パッチノート", type: :request do
       expect(editor["data-patch-note-editor-share-url-value"]).to eq "http://www.example.com/"
     end
 
+    it "再生成中に表示するロード画面と、それを表示する親の要素がある" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+
+      expect(page.at_css("[role='status']").text).to include("NOW LOADING")
+      expect(page.at_css("[data-controller='patch-note-editor']")["class"]).to include("group")
+    end
+
     it "スマートフォン用の文字のカードに、画像と同じ順番で生成結果が入っている" do
       submit("休日に14時間寝た")
       get result_path
