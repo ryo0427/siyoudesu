@@ -1,6 +1,40 @@
 <main class="mx-auto max-w-3xl px-4 py-8 sm:px-8" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>">
+  <%# スマートフォン用：縮小した画像では読めないため、同じ内容を読める大きさで表示する %>
+  <article class="panel-main sm:hidden">
+    <div class="flex justify-between font-pixel text-sm text-primary">
+      <p>UPDATE ─ PATCH NOTES</p>
+      <p>仕様です。</p>
+    </div>
+    <h2 class="mt-4 font-pixel text-2xl" data-patch-note-editor-target="mobileOutput"><%= @patch_note.update_title %></h2>
+    <p class="mt-2" data-patch-note-editor-target="mobileOutput"><%= @patch_note.summary %></p>
+
+    <section data-patch-note-editor-target="section">
+      <h3 class="mt-6 inline-block rounded-lg bg-mint px-2 font-bold">機能追加</h3>
+      <ul class="mt-2 list-disc pl-6 leading-relaxed">
+        <% 2.times do |index| %>
+          <li data-patch-note-editor-target="mobileOutput"><%= @patch_note.additions[index] %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section data-patch-note-editor-target="section">
+      <h3 class="mt-6 inline-block rounded-lg bg-coral px-2 font-bold">変更・修正</h3>
+      <ul class="mt-2 list-disc pl-6 leading-relaxed">
+        <% 3.times do |index| %>
+          <li data-patch-note-editor-target="mobileOutput"><%= @patch_note.changes_and_fixes[index] %></li>
+        <% end %>
+      </ul>
+    </section>
+
+    <section class="mt-6 rounded-lg bg-cream p-4" data-patch-note-editor-target="section">
+      <h3 class="font-bold">開発者コメント</h3>
+      <p class="mt-1" data-patch-note-editor-target="mobileOutput"><%= @patch_note.developer_comment %></p>
+    </section>
+  </article>
+
+  <h2 class="mt-8 font-bold sm:hidden">ダウンロード・共有される画像</h2>
   <%# PNG画像にする部分。1200×675pxで作り、画面の幅に合わせて縮小して表示する %>
-  <div class="aspect-video overflow-hidden rounded-2xl" data-patch-note-editor-target="frame">
+  <div class="mt-2 aspect-video overflow-hidden rounded-2xl sm:mt-0" data-patch-note-editor-target="frame">
     <div class="flex h-[675px] w-[1200px] origin-top-left bg-primary p-8" data-patch-note-editor-target="card">
       <div class="flex flex-1 flex-col overflow-hidden rounded-2xl bg-card p-10 wrap-break-word text-ink" data-patch-note-editor-target="sheet">
         <div class="flex justify-between font-pixel text-[0.8em] text-primary">

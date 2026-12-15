@@ -3,7 +3,7 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput"]
   static values = { url: String, shareUrl: String }
 
   connect() {
@@ -33,9 +33,12 @@ export default class extends Controller {
 
   update() {
     this.inputTargets.forEach((input, index) => {
-      const output = this.outputTargets[index]
-      output.textContent = input.value
-      output.hidden = input.value.trim() === ""
+      // 画像用とスマートフォン用の2か所に、同じ内容を反映する
+      const outputs = [this.outputTargets[index], this.mobileOutputTargets[index]]
+      outputs.forEach((output) => {
+        output.textContent = input.value
+        output.hidden = input.value.trim() === ""
+      })
     })
 
     // 中身がすべて空なら、見出しごと隠す

@@ -169,6 +169,17 @@ RSpec.describe "パッチノート", type: :request do
       expect(editor["data-patch-note-editor-share-url-value"]).to eq "http://www.example.com/"
     end
 
+    it "スマートフォン用の文字のカードに、画像と同じ順番で生成結果が入っている" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+      outputs = page.css("[data-patch-note-editor-target='output']").map { |element| element.text.strip }
+      mobile_outputs = page.css("[data-patch-note-editor-target='mobileOutput']").map { |element| element.text.strip }
+
+      expect(mobile_outputs.size).to eq 8
+      expect(mobile_outputs).to eq outputs
+    end
+
     it "8つの編集欄に、生成結果が入っている" do
       submit("休日に14時間寝た")
       get result_path
