@@ -3,12 +3,14 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet"]
   static values = { url: String, shareUrl: String }
 
   connect() {
     this.update()
     this.resize()
+    // Webフォントの読み込みが終わると文字の幅が変わるため、測り直す
+    document.fonts.ready.then(() => this.fit())
     // Xの投稿画面を開く環境（主にパソコン）では、押す前に読めるよう最初から案内文を出す
     this.shareHintTarget.hidden = this.canShareImage()
   }
@@ -30,6 +32,15 @@ export default class extends Controller {
     this.sectionTargets.forEach((section) => {
       section.hidden = section.querySelector("li:not([hidden]), p:not([hidden])") === null
     })
+    this.fit()
+  }
+
+  // 内容が白いカードに収まるまで、文字を1pxずつ小さくする
+  fit() {
+    for (let size = 26; size >= 12; size--) {
+      this.sheetTarget.style.fontSize = `${size}px`
+      if (this.sheetTarget.scrollHeight <= this.sheetTarget.clientHeight) break
+    }
   }
 
   // ページを移動せずに、もう一度生成する
