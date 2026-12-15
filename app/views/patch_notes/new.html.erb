@@ -1,4 +1,4 @@
-<main class="mx-auto max-w-2xl px-6 py-16">
+<main class="mx-auto max-w-2xl px-6 py-10">
   <%= form_with model: @event_input, url: new_patch_note_path, class: "group",
         data: { controller: "character-counter", character_counter_max_value: EventInput::MAX_LENGTH } do |form| %>
     <%# 見出しをそのまま入力欄のラベルにして、同じ内容を2回書かない %>
@@ -7,7 +7,7 @@
     </h1>
 
     <% if flash[:alert] %>
-      <p class="mt-8 rounded-lg bg-coral/20 p-4"><%= flash[:alert] %></p>
+      <p class="alert mt-8"><%= flash[:alert] %></p>
     <% end %>
 
     <%# 入力欄：ページの主役なので、枠と影のあるカードにする %>
@@ -17,7 +17,7 @@
       <p class="mt-2 text-right text-sm" data-character-counter-target="count"></p>
 
       <% @event_input.errors[:content].each do |message| %>
-        <p class="mt-2 font-bold text-red-700"><%= message %></p>
+        <p class="alert mt-2"><%= message %></p>
       <% end %>
     </div>
 
@@ -37,14 +37,6 @@
             data: { turbo_submits_with: "生成中…" } %>
     </div>
 
-    <%# 生成中のロード画面：フォームの送信中（aria-busy）だけ、画面全体に表示する %>
-    <div class="fixed inset-0 z-50 hidden flex-col items-center justify-center gap-4 bg-cream/95 px-6 text-center group-aria-busy:flex" role="status">
-      <p class="font-pixel text-2xl text-primary">NOW LOADING...</p>
-      <div class="h-5 w-64 overflow-hidden rounded-lg border-2 border-ink bg-card">
-        <div class="h-full w-2/5 bg-primary animate-loading motion-reduce:animate-none"></div>
-      </div>
-      <p class="font-bold">運営チームがパッチノートを作成しています</p>
-      <p class="text-sm">TIPS：不具合は、仕様にすれば直ります。</p>
-    </div>
+    <%= render "shared/loading" %>
   <% end %>
 </main>

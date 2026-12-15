@@ -227,5 +227,11 @@ export default class extends Controller {
     this.inputTargets.forEach((input) => {
       input.disabled = loading
     })
+    // 入力ページと同じロード画面を表示する（aria-busy="true" の間だけ表示される）
+    if (loading) {
+      this.element.setAttribute("aria-busy", "true")
+    } else {
+      this.element.removeAttribute("aria-busy")
+    }
   }
 }

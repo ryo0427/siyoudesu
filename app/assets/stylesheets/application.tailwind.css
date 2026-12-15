@@ -46,4 +46,9 @@
   .panel-main {
     @apply rounded-2xl border-2 border-ink bg-card p-6 shadow-[0_4px_0_var(--color-ink)];
   }
+
+  /* エラー：どのページでも同じ見た目にする。箱にして見落としにくくする */
+  .alert {
+    @apply rounded-lg bg-coral/20 p-4 font-bold;
+  }
 }

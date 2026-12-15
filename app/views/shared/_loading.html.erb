@@ -1,0 +1,9 @@
+<%# 生成中のロード画面：親の要素（class="group"）に aria-busy="true" が付いている間だけ、画面全体に表示する %>
+<div class="fixed inset-0 z-50 hidden flex-col items-center justify-center gap-4 bg-cream/95 px-6 text-center group-aria-busy:flex" role="status">
+  <p class="font-pixel text-2xl text-primary">NOW LOADING...</p>
+  <div class="h-5 w-64 overflow-hidden rounded-lg border-2 border-ink bg-card">
+    <div class="h-full w-2/5 bg-primary animate-loading motion-reduce:animate-none"></div>
+  </div>
+  <p class="font-bold">運営チームがパッチノートを作成しています</p>
+  <p class="text-sm">TIPS：不具合は、仕様にすれば直ります。</p>
+</div>
