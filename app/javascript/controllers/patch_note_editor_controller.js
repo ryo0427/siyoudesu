@@ -11,8 +11,18 @@ export default class extends Controller {
     this.resize()
     // Webフォントの読み込みが終わると文字の幅が変わるため、測り直す
     document.fonts.ready.then(() => this.fit())
-    // Xの投稿画面を開く環境（主にパソコン）では、押す前に読めるよう最初から案内文を出す
-    this.shareHintTarget.hidden = this.canShareImage()
+    // 画像付きで共有できる端末（主にスマートフォン）では、案内文を隠し「Xで共有」を目立たせる
+    // それ以外（主にパソコン）では、押す前に読めるよう最初から案内文を出す
+    const canShare = this.canShareImage()
+    this.shareHintTarget.hidden = canShare
+    if (canShare) this.emphasizeShare()
+  }
+
+  // 「画像をダウンロード」と「Xで共有」の見た目を入れ替え、「Xで共有」を先頭に並べる
+  emphasizeShare() {
+    this.downloadButtonTarget.classList.replace("btn-primary", "btn-secondary")
+    this.shareButtonTarget.classList.replace("btn-secondary", "btn-primary")
+    this.shareButtonTarget.classList.add("order-first")
   }
 
   // 1200×675pxのカードを、画面の幅に合わせて縮小する
