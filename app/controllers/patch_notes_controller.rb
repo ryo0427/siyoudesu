@@ -1,4 +1,6 @@
 class PatchNotesController < ApplicationController
+  # 入力エラーを回数制限に数えないよう、rate_limitより先にチェックする
+  before_action :validate_event_input, only: :create
   rate_limit to: 5, within: 1.minute, only: [ :create, :regenerate ], by: -> { client_ip }, with: -> {
     render_too_many_requests }
   def new
@@ -6,9 +8,6 @@ class PatchNotesController < ApplicationController
   end
 
   def create
-    @event_input = EventInput.new(event_input_params)
-    return render :new, status: :unprocessable_content if @event_input.invalid?
-
     patch_note = PatchNoteGenerator.new(@event_input.content).call
     session[:event_content] = @event_input.content
     session[:patch_note] = patch_note.to_h
@@ -43,6 +42,11 @@ class PatchNotesController < ApplicationController
   end
 
   private
+
+  def validate_event_input
+    @event_input = EventInput.new(event_input_params)
+    render :new, status: :unprocessable_content if @event_input.invalid?
+  end
 
   def event_input_params
     params.expect(event_input: [ :content ])

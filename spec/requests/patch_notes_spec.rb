@@ -116,6 +116,15 @@ RSpec.describe "パッチノート", type: :request do
       expect(store).to have_received(:increment).with(a_string_ending_with(":203.0.113.25"), any_args)
     end
 
+    it "入力エラーの送信は、生成の回数に数えない" do
+      store = PatchNotesController.cache_store
+      allow(store).to receive(:increment).and_return(1)
+      submit("")
+      submit("あ" * 141)
+
+      expect(store).not_to have_received(:increment)
+    end
+
     it "入力も結果も上限いっぱいでも、セッションに保存できる" do
       longest = PatchNote.new(
         update_title: "あ" * 30,
