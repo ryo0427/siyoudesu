@@ -1,0 +1,67 @@
+<% content_for :title, "プライバシーポリシー | 仕様です。" %>
+
+<main class="mx-auto max-w-2xl px-6 py-10">
+  <h1 class="font-pixel text-3xl text-primary">プライバシーポリシー</h1>
+
+  <div class="panel mt-8 space-y-8 leading-relaxed">
+    <p>「仕様です。」（以下「本サービス」）は、利用者の情報を次のとおり取り扱います。</p>
+
+    <section>
+      <h2 class="font-bold">1. 取り扱う情報</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-6">
+        <li>入力した出来事と、生成された文章：ページを移動しても内容が残るよう、ブラウザのCookie（セッション）に暗号化して一時的に保存します。データベースには保存しません。</li>
+        <li>結果ページで編集中の内容：ブラウザの中だけで扱い、サーバーには送信しません。</li>
+        <li>アクセスログ：IPアドレス・アクセス日時・アクセスしたページなどを、サーバーの記録として残します。入力した出来事は、アクセスログには残しません。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="font-bold">2. 利用目的</h2>
+      <ul class="mt-2 list-disc space-y-1 pl-6">
+        <li>パッチノート風の文章を生成し、表示するため</li>
+        <li>短時間に大量の生成が行われないよう、IPアドレスごとに生成回数を制限するため</li>
+        <li>不具合の調査や、不正な利用を防ぐため</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="font-bold">3. 外部サービスへの送信</h2>
+      <p class="mt-2">本サービスは、次の外部サービスを利用しています。</p>
+      <ul class="mt-2 list-disc space-y-1 pl-6">
+        <li>OpenAI：文章を生成するため、入力した出来事（再生成のときは、直前の生成結果も）を送信します。送信した内容は、OpenAIの方針に従って取り扱われます。</li>
+        <li>Google Fonts：画面の文字を表示するため、フォントを読み込みます。このとき、IPアドレスなどがGoogleに送信されます。</li>
+        <li>Render：本サービスを動かすサーバーとして利用しています。</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="font-bold">4. Cookieについて</h2>
+      <p class="mt-2">本サービスは、ページ間で入力内容と生成結果を引き継ぐためだけに、Cookie（セッション）を使用します。アクセス解析や広告のためのCookieは使用しません。</p>
+    </section>
+
+    <section>
+      <h2 class="font-bold">5. 第三者への提供</h2>
+      <p class="mt-2">3.の外部サービスへの送信と、法令に基づく場合を除き、取り扱う情報を第三者に提供しません。</p>
+    </section>
+
+    <section>
+      <h2 class="font-bold">6. 個人情報の入力について</h2>
+      <p class="mt-2">入力した出来事は外部サービスに送信されるため、氏名・住所・連絡先などの個人情報や、仕事の機密情報は入力しないでください。</p>
+    </section>
+
+    <section>
+      <h2 class="font-bold">7. プライバシーポリシーの変更</h2>
+      <p class="mt-2">運営者は、必要に応じて本ポリシーを変更することがあります。変更後の本ポリシーは、このページに掲載した時点から効力を持ちます。</p>
+    </section>
+
+    <section>
+      <h2 class="font-bold">お問い合わせ</h2>
+      <p class="mt-2">
+        運営者：りょう<br>
+        お問い合わせは、運営者のXアカウント（<%= link_to "@ryo___0427", "https://x.com/ryo___0427", target: "_blank", rel: "noopener", class: "text-primary underline" %>）へのDMでお願いします。
+      </p>
+    </section>
+
+    <p class="text-sm">2026年12月16日 制定</p>
+  </div>
+</main>
