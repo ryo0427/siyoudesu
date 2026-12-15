@@ -5,6 +5,15 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="application-name" content="仕様です。">
+    <%# SNSでURLを共有したときに表示するカード（OGP）。全ページ共通 %>
+    <meta name="description" content="日常の出来事や失敗を、AIがゲームのアップデート告知のようなパッチノートに書きかえるWebサービスです。">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="仕様です。">
+    <meta property="og:title" content="仕様です。 | LIFE PATCH NOTE GENERATOR">
+    <meta property="og:description" content="あなたの人生の不具合、仕様にします。日常の出来事や失敗を、AIがパッチノート風の文章に変換します。">
+    <meta property="og:url" content="<%= root_url %>">
+    <meta property="og:image" content="<%= "#{request.base_url}/ogp.png" %>">
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
