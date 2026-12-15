@@ -41,6 +41,13 @@ RSpec.describe "パッチノート", type: :request do
 
       expect(loading.text).to include("NOW LOADING")
     end
+
+    it "ヘッダーのロゴから、トップページへ戻れる" do
+      logo = response.parsed_body.at_css("header a")
+
+      expect(logo.text).to eq "仕様です。"
+      expect(logo["href"]).to eq root_path
+    end
   end
 
   describe "POST /new" do
