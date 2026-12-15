@@ -22,4 +22,8 @@ Rails.application.routes.draw do
 
   # 入力内容と生成結果をリセットする
   post "reset" => "patch_notes#reset", as: :reset
+
+  # 利用規約・プライバシーポリシー
+  get "terms" => "pages#terms", as: :terms
+  get "privacy" => "pages#privacy", as: :privacy
 end
