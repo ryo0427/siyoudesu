@@ -30,5 +30,21 @@ RSpec.describe "トップページ", type: :request do
     it "タイトル画面と重複するため、ヘッダーを表示しない" do
       expect(response.parsed_body.css("header")).to be_empty
     end
+
+
+    it "URLを共有したときのカード（OGP）の情報があり、画像のファイルもある" do
+      page = response.parsed_body
+
+      expect(page.at_css("meta[property='og:title']")["content"]).to include("仕様です。")
+      expect(page.at_css("meta[property='og:image']")["content"]).to eq "http://www.example.com/ogp.png"
+      expect(page.at_css("meta[name='twitter:card']")["content"]).to eq "summary_large_image"
+      expect(Rails.public_path.join("ogp.png")).to exist
+    end
+
+    it "フッターに、利用規約とプライバシーポリシーへのリンクがある" do
+      links = response.parsed_body.css("footer a").map { |link| link["href"] }
+
+      expect(links).to include(terms_path, privacy_path)
+    end
   end
 end
