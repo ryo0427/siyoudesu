@@ -189,6 +189,21 @@ RSpec.describe "パッチノート", type: :request do
       expect(mobile_outputs).to eq outputs
     end
 
+    it "作り直す3つのボタンに、押すと何が起きるかの説明が付いている" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+      heading = page.css("h2").find { |element| element.text == "作り直す" }
+      rows = heading.parent.css("> div").map { |row| row.text.squish }
+
+      expect(rows).to eq [
+        "同じ出来事で別の文章を作る 出来事はそのままで、AIが文章を考え直します",
+        "出来事を書き直す 入力した出来事が残った状態で、入力ページに戻ります",
+        "新しい出来事で作る 入力を空にして、最初から作ります"
+      ]
+      expect(page.css("[data-patch-note-editor-target='regenerateError']").size).to eq 1
+    end
+
     it "8つの編集欄に、生成結果が入っている" do
       submit("休日に14時間寝た")
       get result_path
