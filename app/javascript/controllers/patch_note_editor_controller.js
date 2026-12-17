@@ -135,13 +135,36 @@ export default class extends Controller {
   async createImage() {
     const canvas = await html2canvas(this.cardTarget, {
       scale: 1,
-      // 画像にするときは縮小をやめて、1200×675pxのまま描く
-      onclone: (_document, card) => {
+      // 画像にするために複製されたページを、描く前に整える
+      onclone: async (clonedDocument, card) => {
+        await this.waitForStyles(clonedDocument)
+        // CSSを読み込めないとカードの幅が変わる。崩れた画像は渡さず、エラーにする
+        if (card.offsetWidth !== 1200) throw new Error("CSSを読み込めませんでした")
+
+        // 縮小をやめて、1200×675pxのまま描く
         card.style.transform = "none"
       }
     })
 
     return new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
+  }
+
+  // 複製されたページのCSSとフォントの読み込みを待つ（Safariでは、待たずに画像にされることがあるため）
+  async waitForStyles(clonedDocument) {
+    const links = [...clonedDocument.querySelectorAll("link[rel='stylesheet']")]
+
+    await Promise.all(links.map((link) => {
+      if (link.sheet) return // すでに読み込み済み
+
+      return new Promise((resolve) => {
+        link.onload = resolve
+        link.onerror = resolve
+        // 読み込みが終わらないときに、待ち続けないようにする
+        setTimeout(resolve, 5000)
+      })
+    }))
+
+    await clonedDocument.fonts.ready
   }
 
   // 編集後の内容を、文章としてコピーする
