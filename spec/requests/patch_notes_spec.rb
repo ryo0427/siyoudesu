@@ -204,6 +204,17 @@ RSpec.describe "パッチノート", type: :request do
       expect(page.css("[data-patch-note-editor-target='regenerateError']").size).to eq 1
     end
 
+    it "編集欄は最初は閉じていて、目的の説明と8つの入力欄が入っている" do
+      submit("休日に14時間寝た")
+      get result_path
+      editor = response.parsed_body.at_css("details")
+
+      expect(editor.key?("open")).to be false
+      expect(editor.at_css("summary").text).to include("文章を微調整する")
+      expect(editor.text).to include("変えた文字は画像にすぐ反映されます。")
+      expect(editor.css("[data-patch-note-editor-target='input']").size).to eq 8
+    end
+
     it "8つの編集欄に、生成結果が入っている" do
       submit("休日に14時間寝た")
       get result_path
