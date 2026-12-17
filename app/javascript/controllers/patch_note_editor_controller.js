@@ -3,7 +3,7 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError"]
   static values = { url: String, shareUrl: String }
 
   connect() {
@@ -60,9 +60,9 @@ export default class extends Controller {
 
   // ページを移動せずに、もう一度生成する
   async regenerate() {
-    if (this.edited() && !confirm("編集した内容は消えます。もう一度生成しますか？")) return
+    if (this.edited() && !confirm("編集した内容は消えます。別の文章を作りますか？")) return
     this.setLoading(true)
-    this.errorTarget.textContent = ""
+    this.regenerateErrorTarget.textContent = ""
 
     try {
       const response = await fetch(this.urlValue, {
@@ -73,11 +73,13 @@ export default class extends Controller {
 
       if (response.ok) {
         this.replace(result)
+        // ボタンはページの下にあるため、新しい文章が見えるように一番上へ移動する
+        window.scrollTo(0, 0)
       } else {
-        this.errorTarget.textContent = result.error
+        this.regenerateErrorTarget.textContent = result.error
       }
     } catch {
-      this.errorTarget.textContent = "再生成に失敗しました。もう一度お試しください。"
+      this.regenerateErrorTarget.textContent = "再生成に失敗しました。もう一度お試しください。"
     } finally {
       this.setLoading(false)
     }
@@ -225,7 +227,7 @@ export default class extends Controller {
   // 生成中は、ボタンと編集欄を使えないようにする
   setLoading(loading) {
     this.buttonTarget.disabled = loading
-    this.buttonTarget.textContent = loading ? "生成中…" : "もう一度生成する"
+    this.buttonTarget.textContent = loading ? "生成中…" : "同じ出来事で別の文章を作る"
     this.inputTargets.forEach((input) => {
       input.disabled = loading
     })
