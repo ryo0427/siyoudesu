@@ -320,6 +320,61 @@ RSpec.describe "パッチノート", type: :request do
     end
   end
 
+  describe "レア版「神アップデート」" do
+    # trueなら必ず当たり、falseなら必ず外れにする
+    def set_rare(rare)
+      stub_const("PatchNotesController::RARE_RATE", rare ? 1.0 : 0.0)
+    end
+
+    def rare_result?
+      get result_path
+      response.parsed_body.at_css("[data-controller='patch-note-editor']").key?("data-rare")
+    end
+
+    it "確率は10%で、ロード画面の案内と同じになっている" do
+      get new_patch_note_path
+
+      expect(PatchNotesController::RARE_RATE).to eq 0.1
+      expect(response.body).to include("10%の確率で、神アップデートが配信されます。")
+    end
+
+    it "当たると結果ページに印が付き、再読み込みしても変わらない" do
+      set_rare(true)
+      submit("休日に14時間寝た")
+      expect(rare_result?).to be true
+
+      set_rare(false)
+      expect(rare_result?).to be true
+    end
+
+    it "外れると、結果ページに印が付かない" do
+      set_rare(false)
+      submit("休日に14時間寝た")
+
+      expect(rare_result?).to be false
+    end
+
+    it "再生成でも抽選し、結果をJSONで返して保存する" do
+      set_rare(false)
+      submit("休日に14時間寝た")
+      set_rare(true)
+      post regenerate_path
+
+      expect(response.parsed_body["rare"]).to be true
+      expect(rare_result?).to be true
+    end
+
+    it "再生成に失敗したら、今の当たり外れを残す" do
+      set_rare(true)
+      submit("休日に14時間寝た")
+      set_rare(false)
+      allow(generator).to receive(:call).and_raise(PatchNoteGenerator::Error)
+      post regenerate_path
+
+      expect(rare_result?).to be true
+    end
+  end
+
   describe "POST /reset" do
     it "入力内容と生成結果が消える" do
       submit("休日に14時間寝た")

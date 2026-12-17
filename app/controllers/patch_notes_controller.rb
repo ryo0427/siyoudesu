@@ -1,4 +1,7 @@
 class PatchNotesController < ApplicationController
+  # レア版「神アップデート」が出る確率（0.1 = 10%）
+  RARE_RATE = 0.1
+
   # 入力エラーを回数制限に数えないよう、rate_limitより先にチェックする
   before_action :validate_event_input, only: :create
   rate_limit to: 5, within: 1.minute, only: [ :create, :regenerate ], by: -> { client_ip }, with: -> {
@@ -11,6 +14,7 @@ class PatchNotesController < ApplicationController
     patch_note = PatchNoteGenerator.new(@event_input.content).call
     session[:event_content] = @event_input.content
     session[:patch_note] = patch_note.to_h
+    session[:rare] = draw_rare
     redirect_to result_path, status: :see_other
   rescue PatchNoteGenerator::Error => e
     Rails.logger.error("#{e.class}: #{e.message}")
@@ -23,6 +27,7 @@ class PatchNotesController < ApplicationController
 
     @patch_note = PatchNote.new(session[:patch_note])
     @event_content = session[:event_content]
+    @rare = session[:rare]
   end
 
   # 画面を移動せずに結果を置き換えるため、HTMLではなくJSONを返す
@@ -31,7 +36,8 @@ class PatchNotesController < ApplicationController
 
     patch_note = PatchNoteGenerator.new(session[:event_content], previous_result: session[:patch_note]).call
     session[:patch_note] = patch_note.to_h
-    render json: patch_note.to_h
+    session[:rare] = draw_rare
+    render json: patch_note.to_h.merge(rare: session[:rare])
   rescue PatchNoteGenerator::Error => e
     Rails.logger.error("#{e.class}: #{e.message}")
     render json: { error: generation_error_message(e) }, status: :service_unavailable
@@ -43,6 +49,11 @@ class PatchNotesController < ApplicationController
   end
 
   private
+
+  # レア版「神アップデート」に当たったかを、trueかfalseで返す
+  def draw_rare
+    rand < RARE_RATE
+  end
 
   def validate_event_input
     @event_input = EventInput.new(event_input_params)
