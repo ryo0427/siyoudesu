@@ -73,6 +73,8 @@ export default class extends Controller {
 
       if (response.ok) {
         this.replace(result)
+        // レア版なら印を付け、違えば外す（見た目は、この印を見てCSSで切り替える）
+        this.element.toggleAttribute("data-rare", result.rare)
         // ボタンはページの下にあるため、新しい文章が見えるように一番上へ移動する
         window.scrollTo(0, 0)
       } else {
@@ -213,10 +215,11 @@ export default class extends Controller {
     return navigator.canShare?.({ files: [sample] }) === true
   }
 
-  // 共有文を作る（タイトルは編集後の内容を使う）
+  // 共有文を作る（タイトルは編集後の内容を使う。レア版のときは目立つ表記に変える）
   shareText() {
     const title = this.inputTargets[0].value.trim()
-    return `人生にパッチを適用しました。\n【Ver.UP】${title}\n#仕様です\n${this.shareUrlValue}`
+    const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : "【Ver.UP】"
+    return `人生にパッチを適用しました。\n${label}${title}\n#仕様です\n${this.shareUrlValue}`
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
