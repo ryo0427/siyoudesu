@@ -22,6 +22,7 @@ class PatchNotesController < ApplicationController
     return redirect_to new_patch_note_path if session[:patch_note].blank?
 
     @patch_note = PatchNote.new(session[:patch_note])
+    @event_content = session[:event_content]
   end
 
   # 画面を移動せずに結果を置き換えるため、HTMLではなくJSONを返す

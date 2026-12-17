@@ -161,6 +161,19 @@ RSpec.describe "パッチノート", type: :request do
       expect(response.body).to include("Xで共有")
     end
 
+    it "入力した出来事を、画像用のカードの外にそのまま表示する" do
+      content = "休日に\n<b>14時間</b>寝た"
+      submit(content)
+      get result_path
+      page = response.parsed_body
+      heading = page.css("h2").find { |element| element.text == "入力した出来事" }
+
+      expect(heading.parent.at_css("p").text).to eq content
+      expect(page.at_css("[data-patch-note-editor-target='card']").text).not_to include("14時間")
+      # コピーする文章と共有文は、編集欄の内容から作られる
+      expect(page.at_css("details").to_s).not_to include("14時間")
+    end
+
     it "共有文に入れるサービスのURLを、JavaScriptに渡している" do
       submit("休日に14時間寝た")
       get result_path
@@ -187,6 +200,32 @@ RSpec.describe "パッチノート", type: :request do
 
       expect(mobile_outputs.size).to eq 8
       expect(mobile_outputs).to eq outputs
+    end
+
+    it "作り直す3つのボタンに、押すと何が起きるかの説明が付いている" do
+      submit("休日に14時間寝た")
+      get result_path
+      page = response.parsed_body
+      heading = page.css("h2").find { |element| element.text == "作り直す" }
+      rows = heading.parent.css("> div").map { |row| row.text.squish }
+
+      expect(rows).to eq [
+        "同じ出来事で別の文章を作る 出来事はそのままで、AIが文章を考え直します",
+        "出来事を書き直す 入力した出来事が残った状態で、入力ページに戻ります",
+        "新しい出来事で作る 入力を空にして、最初から作ります"
+      ]
+      expect(page.css("[data-patch-note-editor-target='regenerateError']").size).to eq 1
+    end
+
+    it "編集欄は最初は閉じていて、目的の説明と8つの入力欄が入っている" do
+      submit("休日に14時間寝た")
+      get result_path
+      editor = response.parsed_body.at_css("details")
+
+      expect(editor.key?("open")).to be false
+      expect(editor.at_css("summary").text).to include("文章を微調整する")
+      expect(editor.text).to include("変えた文字は画像にすぐ反映されます。")
+      expect(editor.css("[data-patch-note-editor-target='input']").size).to eq 8
     end
 
     it "8つの編集欄に、生成結果が入っている" do

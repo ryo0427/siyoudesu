@@ -51,4 +51,12 @@
   .alert {
     @apply rounded-lg bg-coral/20 p-4 font-bold;
   }
+
+  /* 結果ページの画像：編集欄を開いている間だけ画面の上に固定し、変化が見えるようにする */
+  /* 高さが足りない画面（横向きのスマートフォンなど）では、入力欄が隠れるため固定しない */
+  @media (min-height: 600px) {
+    main:has(details[open]) .preview-frame {
+      @apply sticky top-2 z-10;
+    }
+  }
 }
