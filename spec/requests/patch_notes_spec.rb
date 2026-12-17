@@ -161,6 +161,19 @@ RSpec.describe "パッチノート", type: :request do
       expect(response.body).to include("Xで共有")
     end
 
+    it "入力した出来事を、画像用のカードの外にそのまま表示する" do
+      content = "休日に\n<b>14時間</b>寝た"
+      submit(content)
+      get result_path
+      page = response.parsed_body
+      heading = page.css("h2").find { |element| element.text == "入力した出来事" }
+
+      expect(heading.parent.at_css("p").text).to eq content
+      expect(page.at_css("[data-patch-note-editor-target='card']").text).not_to include("14時間")
+      # コピーする文章と共有文は、編集欄の内容から作られる
+      expect(page.at_css("details").to_s).not_to include("14時間")
+    end
+
     it "共有文に入れるサービスのURLを、JavaScriptに渡している" do
       submit("休日に14時間寝た")
       get result_path
