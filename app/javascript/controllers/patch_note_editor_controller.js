@@ -73,6 +73,8 @@ export default class extends Controller {
 
       if (response.ok) {
         this.replace(result)
+        // レア版なら印を付け、違えば外す（見た目は、この印を見てCSSで切り替える）
+        this.element.toggleAttribute("data-rare", result.rare)
         // ボタンはページの下にあるため、新しい文章が見えるように一番上へ移動する
         window.scrollTo(0, 0)
       } else {
@@ -133,13 +135,36 @@ export default class extends Controller {
   async createImage() {
     const canvas = await html2canvas(this.cardTarget, {
       scale: 1,
-      // 画像にするときは縮小をやめて、1200×675pxのまま描く
-      onclone: (_document, card) => {
+      // 画像にするために複製されたページを、描く前に整える
+      onclone: async (clonedDocument, card) => {
+        await this.waitForStyles(clonedDocument)
+        // CSSを読み込めないとカードの幅が変わる。崩れた画像は渡さず、エラーにする
+        if (card.offsetWidth !== 1200) throw new Error("CSSを読み込めませんでした")
+
+        // 縮小をやめて、1200×675pxのまま描く
         card.style.transform = "none"
       }
     })
 
     return new Promise((resolve) => canvas.toBlob(resolve, "image/png"))
+  }
+
+  // 複製されたページのCSSとフォントの読み込みを待つ（Safariでは、待たずに画像にされることがあるため）
+  async waitForStyles(clonedDocument) {
+    const links = [...clonedDocument.querySelectorAll("link[rel='stylesheet']")]
+
+    await Promise.all(links.map((link) => {
+      if (link.sheet) return // すでに読み込み済み
+
+      return new Promise((resolve) => {
+        link.onload = resolve
+        link.onerror = resolve
+        // 読み込みが終わらないときに、待ち続けないようにする
+        setTimeout(resolve, 5000)
+      })
+    }))
+
+    await clonedDocument.fonts.ready
   }
 
   // 編集後の内容を、文章としてコピーする
@@ -213,10 +238,11 @@ export default class extends Controller {
     return navigator.canShare?.({ files: [sample] }) === true
   }
 
-  // 共有文を作る（タイトルは編集後の内容を使う）
+  // 共有文を作る（タイトルは編集後の内容を使う。レア版のときは目立つ表記に変える）
   shareText() {
     const title = this.inputTargets[0].value.trim()
-    return `人生にパッチを適用しました。\n【Ver.UP】${title}\n#仕様です\n${this.shareUrlValue}`
+    const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : "【Ver.UP】"
+    return `人生にパッチを適用しました。\n${label}${title}\n#仕様です\n${this.shareUrlValue}`
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
