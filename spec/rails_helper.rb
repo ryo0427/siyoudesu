@@ -23,6 +23,9 @@ require 'rspec/rails'
 # Rails.root.glob('spec/support/**/*.rb').sort_by(&:to_s).each { |f| require f }
 
 RSpec.configure do |config|
+  # テストの中で、時刻を決まった日時に止めるため（travel_to）
+  config.include ActiveSupport::Testing::TimeHelpers
+
   # Remove this line to enable support for ActiveRecord
   config.use_active_record = false
 
