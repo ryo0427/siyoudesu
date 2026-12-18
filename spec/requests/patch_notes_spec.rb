@@ -36,6 +36,21 @@ RSpec.describe "パッチノート", type: :request do
       expect(response.body).to include("入力例", "個人情報")
     end
 
+    it "入力例は、押すと入力欄に入るボタンになっている（押しても送信はしない）" do
+      buttons = response.parsed_body.css("[data-character-counter-target='example']")
+
+      expect(buttons.size).to eq 3
+      expect(buttons.map { |button| button["type"] }).to all(eq "button")
+      expect(buttons.first["data-character-counter-text-param"]).to eq "休日に14時間寝てしまい、起きたら夕方だった"
+      expect(buttons.first["data-action"]).to eq "character-counter#fillExample"
+    end
+
+    it "入力欄が空のときに、書き方のヒントが表示される" do
+      textarea = response.parsed_body.at_css("textarea")
+
+      expect(textarea["placeholder"]).to include("いつ・何回・どうなったか")
+    end
+
     it "生成中のロード画面がある" do
       loading = response.parsed_body.at_css("[role='status']")
 
