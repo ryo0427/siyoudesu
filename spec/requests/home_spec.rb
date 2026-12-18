@@ -27,6 +27,12 @@ RSpec.describe "トップページ", type: :request do
       expect(response.body).to include("生成サンプル", "機能追加", "変更・修正", "開発者コメント")
     end
 
+    it "面白さが早く伝わるよう、生成サンプルをあそびかたより上に置く" do
+      headings = response.parsed_body.css("main h2").map(&:text)
+
+      expect(headings).to eq [ "どんなサービス？", "生成サンプル", "あそびかた" ]
+    end
+
     it "タイトル画面と重複するため、ヘッダーを表示しない" do
       expect(response.parsed_body.css("header")).to be_empty
     end

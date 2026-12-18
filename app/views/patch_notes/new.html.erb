@@ -3,7 +3,7 @@
         data: { controller: "character-counter", character_counter_max_value: EventInput::MAX_LENGTH } do |form| %>
     <%# 見出しをそのまま入力欄のラベルにして、同じ内容を2回書かない %>
     <h1 class="text-center">
-      <%= form.label :content, "最近あった出来事や失敗は？", class: "font-pixel text-3xl text-primary" %>
+      <%= form.label :content, "最近あった出来事や失敗は？", class: "font-pixel text-2xl text-balance text-primary sm:text-3xl" %>
     </h1>
 
     <% if flash[:alert] %>
@@ -12,7 +12,8 @@
 
     <%# 入力欄：ページの主役なので、枠と影のあるカードにする %>
     <div class="panel-main mt-8">
-      <%= form.text_area :content, rows: 5, class: "w-full resize-none rounded-lg border-2 border-ink/20 bg-card p-4 leading-relaxed outline-none focus:border-primary",
+      <%= form.text_area :content, rows: 5, placeholder: "いつ・何回・どうなったかまで書くと、面白くなりやすいです",
+            class: "w-full resize-none rounded-lg border-2 border-ink/20 bg-card p-4 leading-relaxed outline-none placeholder:text-ink/50 focus:border-primary",
             data: { character_counter_target: "input", action: "character-counter#update" } %>
       <p class="mt-2 text-right text-sm" data-character-counter-target="count"></p>
 
@@ -21,13 +22,19 @@
       <% end %>
     </div>
 
-    <%# 入力例：補足なので、枠線のないカードにする %>
+    <%# 入力例：押すと入力欄に入る。補足なので、枠線のないカードにする %>
     <div class="panel mt-6">
-      <p class="font-bold">入力例</p>
-      <ul class="mt-2 list-disc space-y-1 pl-6 text-sm leading-relaxed">
-        <li>休日に14時間寝てしまい、起きたら夕方だった</li>
-        <li>3日続けたジョギングを、4日目にやめた</li>
-        <li>買ったはずの卵を、また買ってしまった</li>
+      <p class="font-bold">入力例<span class="ml-2 text-sm font-normal">押すと入力欄に入ります</span></p>
+      <ul class="mt-3 space-y-2">
+        <% ["休日に14時間寝てしまい、起きたら夕方だった", "3日続けたジョギングを、4日目にやめた", "買ったはずの卵を、また買ってしまった"].each do |example| %>
+          <li>
+            <button type="button" class="flex w-full items-center justify-between gap-3 rounded-lg bg-cream px-4 py-3 text-left text-sm leading-relaxed transition hover:bg-highlight/40"
+                    data-character-counter-target="example" data-character-counter-text-param="<%= example %>" data-action="character-counter#fillExample">
+              <span><%= example %></span>
+              <span class="shrink-0 font-bold text-primary">入れる</span>
+            </button>
+          </li>
+        <% end %>
       </ul>
     </div>
 
