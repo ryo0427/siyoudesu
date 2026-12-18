@@ -14,7 +14,7 @@ class PatchNotesController < ApplicationController
     patch_note = PatchNoteGenerator.new(@event_input.content).call
     session[:event_content] = @event_input.content
     session[:patch_note] = patch_note.to_h
-    session[:rare] = draw_rare
+    update_release_info(first: true)
     redirect_to result_path, status: :see_other
   rescue PatchNoteGenerator::Error => e
     Rails.logger.error("#{e.class}: #{e.message}")
@@ -28,6 +28,8 @@ class PatchNotesController < ApplicationController
     @patch_note = PatchNote.new(session[:patch_note])
     @event_content = session[:event_content]
     @rare = session[:rare]
+    @version = version_text
+    @released_on = session[:released_on]
   end
 
   # 画面を移動せずに結果を置き換えるため、HTMLではなくJSONを返す
@@ -36,8 +38,8 @@ class PatchNotesController < ApplicationController
 
     patch_note = PatchNoteGenerator.new(session[:event_content], previous_result: session[:patch_note]).call
     session[:patch_note] = patch_note.to_h
-    session[:rare] = draw_rare
-    render json: patch_note.to_h.merge(rare: session[:rare])
+    update_release_info(first: false)
+    render json: patch_note.to_h.merge(rare: session[:rare], version: version_text, released_on: session[:released_on])
   rescue PatchNoteGenerator::Error => e
     Rails.logger.error("#{e.class}: #{e.message}")
     render json: { error: generation_error_message(e) }, status: :service_unavailable
@@ -53,6 +55,28 @@ class PatchNotesController < ApplicationController
   # レア版「神アップデート」に当たったかを、trueかfalseで返す
   def draw_rare
     rand < RARE_RATE
+  end
+
+  # 生成に成功したときに、レア版の抽選・バージョン番号・日付をまとめて決める
+  def update_release_info(first:)
+    session[:rare] = draw_rare
+    session[:version] = next_version(first ? nil : session[:version])
+    session[:released_on] = Time.zone.today.strftime("%Y.%m.%d")
+  end
+
+  # バージョン番号を [左, 真ん中] の数字で返す（一番右はいつも0）
+  # 最初は1.0、再生成で真ん中を上げ、神アップデートでは左を上げて真ん中を0に戻す
+  def next_version(current)
+    return session[:rare] ? [ 2, 0 ] : [ 1, 0 ] if current.nil?
+
+    major, minor = current
+    session[:rare] ? [ major + 1, 0 ] : [ major, minor + 1 ]
+  end
+
+  # 画面と共有文に使う表記（例：Ver.1.2.0）
+  def version_text
+    major, minor = session[:version] || [ 1, 0 ]
+    "Ver.#{major}.#{minor}.0"
   end
 
   def validate_event_input

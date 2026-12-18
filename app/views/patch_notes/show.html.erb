@@ -1,4 +1,4 @@
-<main <%= "data-rare" if @rare %> class="group mx-auto max-w-3xl px-6 py-10" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>">
+<main <%= "data-rare" if @rare %> class="group mx-auto max-w-3xl px-6 py-10" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>" data-patch-note-editor-version-value="<%= @version %>">
   <%# 個人的な内容が気づかないまま共有されないよう、画面だけに表示し、画像・コピー・共有文には入れない %>
   <section class="mb-8">
     <h2 class="text-sm font-bold text-ink/70">入力した出来事</h2>
@@ -12,6 +12,7 @@
       <p class="hidden rounded-lg bg-highlight px-2 text-ink group-data-rare:block">★ 神アップデート ★</p>
       <p>仕様です。</p>
     </div>
+    <p class="mt-1 font-pixel text-sm text-primary group-data-rare:text-highlight" data-patch-note-editor-target="version"><%= @version %>（<%= @released_on %>）</p>
     <h2 class="mt-4 font-pixel text-2xl group-data-rare:text-highlight" data-patch-note-editor-target="mobileOutput"><%= @patch_note.update_title %></h2>
     <p class="mt-2" data-patch-note-editor-target="mobileOutput"><%= @patch_note.summary %></p>
 
@@ -45,8 +46,11 @@
     <div class="flex h-[675px] w-[1200px] origin-top-left bg-primary p-8 group-data-rare:bg-highlight group-data-rare:bg-[url(/rare-rays.svg)]" data-patch-note-editor-target="card">
       <div class="flex flex-1 flex-col overflow-hidden rounded-2xl bg-card p-10 wrap-break-word text-ink group-data-rare:bg-ink group-data-rare:text-white" data-patch-note-editor-target="sheet">
         <div class="flex justify-between font-pixel text-[0.8em] text-primary group-data-rare:text-highlight">
-          <p class="group-data-rare:hidden">UPDATE ─ PATCH NOTES</p>
-          <p class="hidden rounded-lg bg-highlight px-3 text-ink group-data-rare:block">★ 神アップデート ★</p>
+          <div class="flex gap-4">
+            <p class="group-data-rare:hidden">UPDATE ─ PATCH NOTES</p>
+            <p class="hidden rounded-lg bg-highlight px-3 text-ink group-data-rare:block">★ 神アップデート ★</p>
+            <p data-patch-note-editor-target="version"><%= @version %>（<%= @released_on %>）</p>
+          </div>
           <p>仕様です。</p>
         </div>
 

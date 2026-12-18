@@ -398,6 +398,62 @@ RSpec.describe "パッチノート", type: :request do
     end
   end
 
+  describe "バージョン番号と日付" do
+    def set_rare(rare)
+      stub_const("PatchNotesController::RARE_RATE", rare ? 1.0 : 0.0)
+    end
+
+    # 結果ページに表示されている、バージョン番号と日付
+    def shown_versions
+      get result_path
+      response.parsed_body.css("[data-patch-note-editor-target='version']").map(&:text)
+    end
+
+    before { set_rare(false) }
+
+    it "最初はVer.1.0.0で、日付は日本時間の生成した日になる" do
+      # 日本時間の12月18日の朝8時（イギリス時間ではまだ12月17日）
+      travel_to Time.new(2026, 12, 18, 8, 0, 0, "+09:00") do
+        submit("休日に14時間寝た")
+      end
+
+      expect(shown_versions).to all(eq "Ver.1.0.0（2026.12.18）")
+    end
+
+    it "再生成するたびに、真ん中の数字が上がる" do
+      submit("休日に14時間寝た")
+      2.times { post regenerate_path }
+
+      expect(response.parsed_body["version"]).to eq "Ver.1.2.0"
+      expect(shown_versions.first).to start_with("Ver.1.2.0")
+    end
+
+    it "神アップデートに当たると、一番左の数字が上がり、真ん中が0に戻る" do
+      submit("休日に14時間寝た")
+      post regenerate_path
+      set_rare(true)
+      post regenerate_path
+
+      expect(response.parsed_body["version"]).to eq "Ver.2.0.0"
+    end
+
+    it "再生成に失敗したら、番号は変わらない" do
+      submit("休日に14時間寝た")
+      allow(generator).to receive(:call).and_raise(PatchNoteGenerator::Error)
+      post regenerate_path
+
+      expect(shown_versions.first).to start_with("Ver.1.0.0")
+    end
+
+    it "入力ページから生成し直すと、Ver.1.0.0に戻る" do
+      submit("休日に14時間寝た")
+      post regenerate_path
+      submit("休日に15時間寝た")
+
+      expect(shown_versions.first).to start_with("Ver.1.0.0")
+    end
+  end
+
   describe "POST /reset" do
     it "入力内容と生成結果が消える" do
       submit("休日に14時間寝た")
