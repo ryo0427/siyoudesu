@@ -22,28 +22,6 @@
     </p>
   </section>
 
-  <%# 利用方法：3つのステップを同じ形のカードで並べる %>
-  <section class="py-16">
-    <h2 class="text-center font-pixel text-2xl text-primary">あそびかた</h2>
-    <ol class="mt-8 grid gap-6 sm:grid-cols-3">
-      <li class="panel">
-        <p class="inline-block rounded-lg bg-highlight px-2 font-pixel">STEP 1</p>
-        <h3 class="mt-3 font-bold">出来事を入力</h3>
-        <p class="mt-2 text-sm leading-relaxed">「休日に14時間寝た」など、日常の出来事を書きます。</p>
-      </li>
-      <li class="panel">
-        <p class="inline-block rounded-lg bg-highlight px-2 font-pixel">STEP 2</p>
-        <h3 class="mt-3 font-bold">AIがパッチノートに</h3>
-        <p class="mt-2 text-sm leading-relaxed">ゲームのアップデート告知風の文章ができあがります。</p>
-      </li>
-      <li class="panel">
-        <p class="inline-block rounded-lg bg-highlight px-2 font-pixel">STEP 3</p>
-        <h3 class="mt-3 font-bold">編集して保存・共有</h3>
-        <p class="mt-2 text-sm leading-relaxed">気になるところを直して、画像の保存やXへの共有ができます。</p>
-      </li>
-    </ol>
-  </section>
-
   <%# 生成サンプル：結果の例を、パッチノート風のカードで見せる %>
   <section class="py-16">
     <h2 class="text-center font-pixel text-2xl text-primary">生成サンプル</h2>
@@ -73,10 +51,33 @@
         <p class="mt-1">本件については認識しています。対応時期は未定です。</p>
       </div>
     </div>
+  </section>
 
-    <div class="mt-12 text-center">
-      <p class="font-bold">あなたの出来事も、仕様にしてみませんか？</p>
-      <%= button_to "▶ はじめる", reset_path, class: "btn-primary mt-6 px-10 text-lg" %>
-    </div>
+  <%# 利用方法：3つのステップを同じ形のカードで並べる %>
+  <section class="py-16">
+    <h2 class="text-center font-pixel text-2xl text-primary">あそびかた</h2>
+    <ol class="mt-8 grid gap-6 sm:grid-cols-3">
+      <li class="panel">
+        <p class="inline-block rounded-lg bg-highlight px-2 font-pixel">STEP 1</p>
+        <h3 class="mt-3 font-bold">出来事を入力</h3>
+        <p class="mt-2 text-sm leading-relaxed">「休日に14時間寝た」など、日常の出来事を書きます。</p>
+      </li>
+      <li class="panel">
+        <p class="inline-block rounded-lg bg-highlight px-2 font-pixel">STEP 2</p>
+        <h3 class="mt-3 font-bold">AIがパッチノートに</h3>
+        <p class="mt-2 text-sm leading-relaxed">ゲームのアップデート告知風の文章ができあがります。</p>
+      </li>
+      <li class="panel">
+        <p class="inline-block rounded-lg bg-highlight px-2 font-pixel">STEP 3</p>
+        <h3 class="mt-3 font-bold">編集して保存・共有</h3>
+        <p class="mt-2 text-sm leading-relaxed">気になるところを直して、画像の保存やXへの共有ができます。</p>
+      </li>
+    </ol>
+  </section>
+
+  <%# 最後の呼びかけ：読み終えた人を、入力ページへ案内する %>
+  <section class="py-16 text-center">
+    <p class="font-bold">あなたの出来事も、仕様にしてみませんか？</p>
+    <%= button_to "▶ はじめる", reset_path, class: "btn-primary mt-6 px-10 text-lg" %>
   </section>
 </main>
