@@ -3,8 +3,8 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError"]
-  static values = { url: String, shareUrl: String }
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError", "version"]
+  static values = { url: String, shareUrl: String, version: String }
 
   connect() {
     this.update()
@@ -75,6 +75,11 @@ export default class extends Controller {
         this.replace(result)
         // レア版なら印を付け、違えば外す（見た目は、この印を見てCSSで切り替える）
         this.element.toggleAttribute("data-rare", result.rare)
+        // バージョン番号と日付を、新しいものに変える
+        this.versionValue = result.version
+        this.versionTargets.forEach((element) => {
+          element.textContent = `${result.version}（${result.released_on}）`
+        })
         // ボタンはページの下にあるため、新しい文章が見えるように一番上へ移動する
         window.scrollTo(0, 0)
       } else {
@@ -241,7 +246,7 @@ export default class extends Controller {
   // 共有文を作る（タイトルは編集後の内容を使う。レア版のときは目立つ表記に変える）
   shareText() {
     const title = this.inputTargets[0].value.trim()
-    const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : "【Ver.UP】"
+    const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : `【${this.versionValue}】`
     return `人生にパッチを適用しました。\n${label}${title}\n#仕様です\n${this.shareUrlValue}`
   }
 
