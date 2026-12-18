@@ -57,6 +57,14 @@ RSpec.describe "パッチノート", type: :request do
       expect(loading.text).to include("NOW LOADING")
     end
 
+    it "ロード画面に、候補から選んだTIPSと、レア版の確率のTIPSが表示される" do
+      tips = response.parsed_body.css("[role='status'] p").map(&:text).select { |text| text.start_with?("TIPS：") }
+
+      expect(tips.size).to eq 2
+      expect(ApplicationHelper::LOADING_TIPS).to include(tips.first.delete_prefix("TIPS："))
+      expect(tips.last).to eq "TIPS：10%の確率で、神アップデートが配信されます。"
+    end
+
     it "ヘッダーのロゴから、トップページへ戻れる" do
       logo = response.parsed_body.at_css("header a")
 
