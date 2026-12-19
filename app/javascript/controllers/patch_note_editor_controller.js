@@ -124,7 +124,7 @@ export default class extends Controller {
 
       const link = document.createElement("a")
       link.href = url
-      link.download = "patch-note.png"
+      link.download = this.imageFileName()
       link.click()
 
       // すぐに消すと保存に失敗することがあるため、1分たってから片付ける
@@ -215,7 +215,7 @@ export default class extends Controller {
     this.shareButtonTarget.disabled = true
     try {
       const blob = await this.createImage()
-      const file = new File([blob], "patch-note.png", { type: "image/png" })
+      const file = new File([blob], this.imageFileName(), { type: "image/png" })
       await navigator.share({ files: [file], text })
     } catch (error) {
       // 利用者が共有メニューを閉じたときは、エラーにしない
@@ -248,6 +248,15 @@ export default class extends Controller {
     const title = this.inputTargets[0].value.trim()
     const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : `【${this.versionValue}】`
     return `人生にパッチを適用しました。\n${label}${title}\n#仕様です\n${this.shareUrlValue}`
+  }
+
+  // 画像のファイル名を作る（例：仕様です_休日スリープ延長パッチ_Ver.1.2.0.png）
+  imageFileName() {
+    // ファイル名に使えない文字を「_」に置き換える
+    const title = this.inputTargets[0].value.trim().replace(/[\\/:*?"<>|]/g, "_")
+
+    if (title === "") return `仕様です_${this.versionValue}.png`
+    return `仕様です_${title}_${this.versionValue}.png`
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
