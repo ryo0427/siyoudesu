@@ -3,7 +3,7 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError", "version"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyImageButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError", "version"]
   static values = { url: String, shareUrl: String, version: String }
 
   connect() {
@@ -16,6 +16,10 @@ export default class extends Controller {
     const canShare = this.canShareImage()
     this.shareHintTarget.hidden = canShare
     if (canShare) this.emphasizeShare()
+    // 画像をコピーできるパソコンのブラウザだけ、「画像をコピー」を表示し、一番目立たせる
+    const canCopy = this.canCopyImage()
+    this.copyImageButtonTarget.hidden = !canCopy
+    if (canCopy) this.emphasizeCopy()
   }
 
   // 「画像をダウンロード」と共有ボタンの見た目を入れ替え、共有ボタンを先頭に並べる
@@ -25,6 +29,16 @@ export default class extends Controller {
     this.shareButtonTarget.classList.replace("btn-secondary", "btn-primary")
     this.shareButtonTarget.classList.add("order-first")
     this.shareButtonTarget.textContent = "画像を共有"
+  }
+
+  // 「画像をダウンロード」と「画像をコピー」の見た目を入れ替え、「画像をコピー」「Xで共有」の順に先頭へ並べる
+  // コピーした画像を、Xの投稿画面に貼り付けてもらうため
+  emphasizeCopy() {
+    this.downloadButtonTarget.classList.replace("btn-primary", "btn-secondary")
+    this.copyImageButtonTarget.classList.replace("btn-secondary", "btn-primary")
+    this.copyImageButtonTarget.classList.add("order-first")
+    this.shareButtonTarget.classList.add("order-first")
+    this.shareHintTarget.textContent = "「画像をコピー」してから「Xで共有」を押すと、投稿に画像を貼り付けられます"
   }
 
   // 1200×675pxのカードを、画面の幅に合わせて縮小する
@@ -136,6 +150,28 @@ export default class extends Controller {
     }
   }
 
+  // カードをPNG画像にして、クリップボードにコピーする
+  async copyImage() {
+    this.copyImageButtonTarget.disabled = true
+    this.errorTarget.textContent = ""
+
+    try {
+      // Safariは、ボタンを押してすぐにコピーを始めないと断る
+      // そのため、画像ができるのを待たずに「あとで画像が入る箱」を先に渡す
+      const item = new ClipboardItem({ "image/png": this.createImage() })
+      await navigator.clipboard.write([item])
+
+      this.copyImageButtonTarget.textContent = "コピーしました"
+      setTimeout(() => {
+        this.copyImageButtonTarget.textContent = "画像をコピー"
+      }, 2000)
+    } catch {
+      this.errorTarget.textContent = "画像をコピーできませんでした。もう一度お試しください。"
+    } finally {
+      this.copyImageButtonTarget.disabled = false
+    }
+  }
+
   // カードを、1200×675pxのPNG画像（Blob）にする
   async createImage() {
     const canvas = await html2canvas(this.cardTarget, {
@@ -241,6 +277,15 @@ export default class extends Controller {
     // 画像の中身は空でも、ファイルの種類で判定できる
     const sample = new File([""], "patch-note.png", { type: "image/png" })
     return navigator.canShare?.({ files: [sample] }) === true
+  }
+
+  // 画像をクリップボードにコピーできる、パソコンのブラウザか調べる
+  canCopyImage() {
+    // スマートフォンなどタッチ操作の端末は、共有メニューで画像を渡せるため使わない
+    if (window.matchMedia("(pointer: coarse)").matches) return false
+
+    // 画像などをクリップボードに入れる仕組み（ClipboardItem）に対応しているか
+    return typeof ClipboardItem !== "undefined" && typeof navigator.clipboard?.write === "function"
   }
 
   // 共有文を作る（タイトルは編集後の内容を使う。レア版のときは目立つ表記に変える）
