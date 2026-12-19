@@ -16,8 +16,10 @@ export default class extends Controller {
     const canShare = this.canShareImage()
     this.shareHintTarget.hidden = canShare
     if (canShare) this.emphasizeShare()
-    // 画像をコピーできるパソコンのブラウザだけ、「画像をコピー」を表示する
-    this.copyImageButtonTarget.hidden = !this.canCopyImage()
+    // 画像をコピーできるパソコンのブラウザだけ、「画像をコピー」を表示し、一番目立たせる
+    const canCopy = this.canCopyImage()
+    this.copyImageButtonTarget.hidden = !canCopy
+    if (canCopy) this.emphasizeCopy()
   }
 
   // 「画像をダウンロード」と共有ボタンの見た目を入れ替え、共有ボタンを先頭に並べる
@@ -27,6 +29,16 @@ export default class extends Controller {
     this.shareButtonTarget.classList.replace("btn-secondary", "btn-primary")
     this.shareButtonTarget.classList.add("order-first")
     this.shareButtonTarget.textContent = "画像を共有"
+  }
+
+  // 「画像をダウンロード」と「画像をコピー」の見た目を入れ替え、「画像をコピー」「Xで共有」の順に先頭へ並べる
+  // コピーした画像を、Xの投稿画面に貼り付けてもらうため
+  emphasizeCopy() {
+    this.downloadButtonTarget.classList.replace("btn-primary", "btn-secondary")
+    this.copyImageButtonTarget.classList.replace("btn-secondary", "btn-primary")
+    this.copyImageButtonTarget.classList.add("order-first")
+    this.shareButtonTarget.classList.add("order-first")
+    this.shareHintTarget.textContent = "「画像をコピー」してから「Xで共有」を押すと、投稿に画像を貼り付けられます"
   }
 
   // 1200×675pxのカードを、画面の幅に合わせて縮小する
