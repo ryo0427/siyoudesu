@@ -7,8 +7,5 @@ import { application } from "./application"
 import CharacterCounterController from "./character_counter_controller"
 application.register("character-counter", CharacterCounterController)
 
-import HelloController from "./hello_controller"
-application.register("hello", HelloController)
-
 import PatchNoteEditorController from "./patch_note_editor_controller"
 application.register("patch-note-editor", PatchNoteEditorController)

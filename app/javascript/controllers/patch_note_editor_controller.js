@@ -3,7 +3,7 @@ import html2canvas from "html2canvas-pro"
 
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
-  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError", "version"]
+  static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyImageButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError", "version"]
   static values = { url: String, shareUrl: String, version: String }
 
   connect() {
@@ -16,6 +16,10 @@ export default class extends Controller {
     const canShare = this.canShareImage()
     this.shareHintTarget.hidden = canShare
     if (canShare) this.emphasizeShare()
+    // 画像をコピーできるパソコンのブラウザだけ、「画像をコピー」を表示し、一番目立たせる
+    const canCopy = this.canCopyImage()
+    this.copyImageButtonTarget.hidden = !canCopy
+    if (canCopy) this.emphasizeCopy()
   }
 
   // 「画像をダウンロード」と共有ボタンの見た目を入れ替え、共有ボタンを先頭に並べる
@@ -25,6 +29,16 @@ export default class extends Controller {
     this.shareButtonTarget.classList.replace("btn-secondary", "btn-primary")
     this.shareButtonTarget.classList.add("order-first")
     this.shareButtonTarget.textContent = "画像を共有"
+  }
+
+  // 「画像をダウンロード」と「画像をコピー」の見た目を入れ替え、「画像をコピー」「Xで共有」の順に先頭へ並べる
+  // コピーした画像を、Xの投稿画面に貼り付けてもらうため
+  emphasizeCopy() {
+    this.downloadButtonTarget.classList.replace("btn-primary", "btn-secondary")
+    this.copyImageButtonTarget.classList.replace("btn-secondary", "btn-primary")
+    this.copyImageButtonTarget.classList.add("order-first")
+    this.shareButtonTarget.classList.add("order-first")
+    this.shareHintTarget.textContent = "「画像をコピー」してから「Xで共有」を押すと、投稿に画像を貼り付けられます"
   }
 
   // 1200×675pxのカードを、画面の幅に合わせて縮小する
@@ -124,7 +138,7 @@ export default class extends Controller {
 
       const link = document.createElement("a")
       link.href = url
-      link.download = "patch-note.png"
+      link.download = this.imageFileName()
       link.click()
 
       // すぐに消すと保存に失敗することがあるため、1分たってから片付ける
@@ -133,6 +147,28 @@ export default class extends Controller {
       this.errorTarget.textContent = "画像の作成に失敗しました。もう一度お試しください。"
     } finally {
       this.downloadButtonTarget.disabled = false
+    }
+  }
+
+  // カードをPNG画像にして、クリップボードにコピーする
+  async copyImage() {
+    this.copyImageButtonTarget.disabled = true
+    this.errorTarget.textContent = ""
+
+    try {
+      // Safariは、ボタンを押してすぐにコピーを始めないと断る
+      // そのため、画像ができるのを待たずに「あとで画像が入る箱」を先に渡す
+      const item = new ClipboardItem({ "image/png": this.createImage() })
+      await navigator.clipboard.write([item])
+
+      this.copyImageButtonTarget.textContent = "コピーしました"
+      setTimeout(() => {
+        this.copyImageButtonTarget.textContent = "画像をコピー"
+      }, 2000)
+    } catch {
+      this.errorTarget.textContent = "画像をコピーできませんでした。もう一度お試しください。"
+    } finally {
+      this.copyImageButtonTarget.disabled = false
     }
   }
 
@@ -215,7 +251,7 @@ export default class extends Controller {
     this.shareButtonTarget.disabled = true
     try {
       const blob = await this.createImage()
-      const file = new File([blob], "patch-note.png", { type: "image/png" })
+      const file = new File([blob], this.imageFileName(), { type: "image/png" })
       await navigator.share({ files: [file], text })
     } catch (error) {
       // 利用者が共有メニューを閉じたときは、エラーにしない
@@ -243,11 +279,29 @@ export default class extends Controller {
     return navigator.canShare?.({ files: [sample] }) === true
   }
 
+  // 画像をクリップボードにコピーできる、パソコンのブラウザか調べる
+  canCopyImage() {
+    // スマートフォンなどタッチ操作の端末は、共有メニューで画像を渡せるため使わない
+    if (window.matchMedia("(pointer: coarse)").matches) return false
+
+    // 画像などをクリップボードに入れる仕組み（ClipboardItem）に対応しているか
+    return typeof ClipboardItem !== "undefined" && typeof navigator.clipboard?.write === "function"
+  }
+
   // 共有文を作る（タイトルは編集後の内容を使う。レア版のときは目立つ表記に変える）
   shareText() {
     const title = this.inputTargets[0].value.trim()
     const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : `【${this.versionValue}】`
     return `人生にパッチを適用しました。\n${label}${title}\n#仕様です\n${this.shareUrlValue}`
+  }
+
+  // 画像のファイル名を作る（例：仕様です_休日スリープ延長パッチ_Ver.1.2.0.png）
+  imageFileName() {
+    // ファイル名に使えない文字を「_」に置き換える
+    const title = this.inputTargets[0].value.trim().replace(/[\\/:*?"<>|]/g, "_")
+
+    if (title === "") return `仕様です_${this.versionValue}.png`
+    return `仕様です_${title}_${this.versionValue}.png`
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす
