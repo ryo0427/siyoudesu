@@ -223,9 +223,9 @@ export default class extends Controller {
     }
   }
 
-  // 編集欄の内容を、見出し付きの文章にまとめる（空欄の項目は入れない）
+  // カードの内容を、見出し付きの文章にまとめる（空欄の項目は入れない）
   copyText() {
-    const values = this.inputTargets.map((input) => input.value.trim())
+    const values = this.outputTargets.map((output) => output.textContent.trim())
     const additions = values.slice(2, 4).filter((value) => value !== "")
     const changes = values.slice(4, 7).filter((value) => value !== "")
     const comment = values[7]
@@ -290,7 +290,7 @@ export default class extends Controller {
 
   // 共有文を作る（タイトルは編集後の内容を使う。レア版のときは目立つ表記に変える）
   shareText() {
-    const title = this.inputTargets[0].value.trim()
+    const title = this.outputTargets[0].textContent.trim()
     const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : `【${this.element.dataset.version}】`
     return `人生にパッチを適用しました。\n${label}${title}\n#仕様です\n${this.shareUrlValue}`
   }
@@ -298,7 +298,7 @@ export default class extends Controller {
   // 画像のファイル名を作る（例：仕様です_休日スリープ延長パッチ_Ver.1.2.0.png）
   imageFileName() {
     // ファイル名に使えない文字を「_」に置き換える
-    const title = this.inputTargets[0].value.trim().replace(/[\\/:*?"<>|]/g, "_")
+    const title = this.outputTargets[0].textContent.trim().replace(/[\\/:*?"<>|]/g, "_")
 
     if (title === "") return `仕様です_${this.element.dataset.version}.png`
     return `仕様です_${title}_${this.element.dataset.version}.png`
