@@ -9,3 +9,6 @@ application.register("character-counter", CharacterCounterController)
 
 import PatchNoteEditorController from "./patch_note_editor_controller"
 application.register("patch-note-editor", PatchNoteEditorController)
+
+import PatchNoteShareController from "./patch_note_share_controller"
+application.register("patch-note-share", PatchNoteShareController)

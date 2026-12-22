@@ -200,9 +200,9 @@ RSpec.describe "パッチノート", type: :request do
     it "共有文に入れるサービスのURLを、JavaScriptに渡している" do
       submit("休日に14時間寝た")
       get result_path
-      editor = response.parsed_body.at_css("[data-controller='patch-note-editor']")
+      editor = response.parsed_body.at_css("[data-controller~='patch-note-editor']")
 
-      expect(editor["data-patch-note-editor-share-url-value"]).to eq "http://www.example.com/"
+      expect(editor["data-patch-note-share-url-value"]).to eq "http://www.example.com/"
     end
 
     it "再生成中に表示するロード画面と、それを表示する親の要素がある" do
@@ -211,7 +211,7 @@ RSpec.describe "パッチノート", type: :request do
       page = response.parsed_body
 
       expect(page.at_css("[role='status']").text).to include("NOW LOADING")
-      expect(page.at_css("[data-controller='patch-note-editor']")["class"]).to include("group")
+      expect(page.at_css("[data-controller~='patch-note-editor']")["class"]).to include("group")
     end
 
     it "スマートフォン用の文字のカードに、画像と同じ順番で生成結果が入っている" do
@@ -279,6 +279,7 @@ RSpec.describe "パッチノート", type: :request do
 
       expect(page.css("[data-patch-note-editor-target='input']").size).to eq 8
       expect(page.css("[data-patch-note-editor-target='output']").size).to eq 8
+      expect(page.css("[data-patch-note-share-target='text']").size).to eq 8
     end
 
     it "生成結果がなければ、入力ページへ移動する" do
@@ -351,7 +352,7 @@ RSpec.describe "パッチノート", type: :request do
 
     def rare_result?
       get result_path
-      response.parsed_body.at_css("[data-controller='patch-note-editor']").key?("data-rare")
+      response.parsed_body.at_css("[data-controller~='patch-note-editor']").key?("data-rare")
     end
 
     it "確率は10%で、ロード画面の案内と同じになっている" do
