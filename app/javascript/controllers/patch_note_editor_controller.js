@@ -4,7 +4,7 @@ import html2canvas from "html2canvas-pro"
 // 編集欄に入力した内容を、パッチノートの表示に反映する
 export default class extends Controller {
   static targets = ["input", "output", "section", "button", "error", "frame", "card", "downloadButton", "copyImageButton", "copyButton", "shareButton", "shareHint", "sheet", "mobileOutput", "regenerateError", "version"]
-  static values = { url: String, shareUrl: String, version: String }
+  static values = { url: String, shareUrl: String }
 
   connect() {
     this.update()
@@ -90,7 +90,7 @@ export default class extends Controller {
         // レア版なら印を付け、違えば外す（見た目は、この印を見てCSSで切り替える）
         this.element.toggleAttribute("data-rare", result.rare)
         // バージョン番号と日付を、新しいものに変える
-        this.versionValue = result.version
+        this.element.dataset.version = result.version
         this.versionTargets.forEach((element) => {
           element.textContent = `${result.version}（${result.released_on}）`
         })
@@ -291,7 +291,7 @@ export default class extends Controller {
   // 共有文を作る（タイトルは編集後の内容を使う。レア版のときは目立つ表記に変える）
   shareText() {
     const title = this.inputTargets[0].value.trim()
-    const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : `【${this.versionValue}】`
+    const label = this.element.hasAttribute("data-rare") ? "【神アップデート】" : `【${this.element.dataset.version}】`
     return `人生にパッチを適用しました。\n${label}${title}\n#仕様です\n${this.shareUrlValue}`
   }
 
@@ -300,8 +300,8 @@ export default class extends Controller {
     // ファイル名に使えない文字を「_」に置き換える
     const title = this.inputTargets[0].value.trim().replace(/[\\/:*?"<>|]/g, "_")
 
-    if (title === "") return `仕様です_${this.versionValue}.png`
-    return `仕様です_${title}_${this.versionValue}.png`
+    if (title === "") return `仕様です_${this.element.dataset.version}.png`
+    return `仕様です_${title}_${this.element.dataset.version}.png`
   }
 
   // 最初に表示した内容から、1つでも変わっていれば「編集した」とみなす

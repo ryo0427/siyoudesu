@@ -1,4 +1,4 @@
-<main <%= "data-rare" if @rare %> class="group mx-auto max-w-3xl px-6 py-10" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>" data-patch-note-editor-version-value="<%= @version %>">
+<main <%= "data-rare" if @rare %> class="group mx-auto max-w-3xl px-6 py-10" data-action="resize@window->patch-note-editor#resize" data-controller="patch-note-editor" data-patch-note-editor-url-value="<%= regenerate_path %>" data-patch-note-editor-share-url-value="<%= root_url %>" data-version="<%= @version %>">
   <%# 個人的な内容が気づかないまま共有されないよう、画面だけに表示し、画像・コピー・共有文には入れない %>
   <section class="mb-8">
     <h2 class="text-sm font-bold text-ink/70">入力した出来事</h2>
